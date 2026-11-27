@@ -8,7 +8,9 @@
   <meta name="apple-mobile-web-app-title" content="家計2026">
   <meta name="mobile-web-app-capable" content="yes">
   <meta id="meta-theme-color" name="theme-color" content="#fdfbf7">
-  <title>家計2026 — クラウド家計簿＆予算管理 v2.1（夫婦・家族共有特化版）</title>
+  <link id="app-favicon" rel="icon" type="image/png" href="">
+  <link id="app-apple-icon" rel="apple-touch-icon" href="">
+  <title>家計2026 — クラウド家計簿＆予算管理 v2.2（家族共有・毎月固定支出内訳＆PWA完全対応版）</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
@@ -117,7 +119,7 @@
         <div class="min-w-0 hidden sm:block">
           <div class="flex items-center gap-1.5">
             <h1 class="text-sm font-extrabold tracking-tight t-text truncate">家計2026</h1>
-            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md border shrink-0" style="background-color: var(--good-bg); color: var(--good-color); border-color: var(--good-border);">v2.1</span>
+            <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded-md border shrink-0" style="background-color: var(--good-bg); color: var(--good-color); border-color: var(--good-border);">v2.2</span>
           </div>
           <button type="button" onclick="handleSyncPillClick()" class="flex items-center gap-1 text-[10px] font-bold t-subtxt hover:opacity-80 transition-opacity truncate">
             <span id="header-sync-pill">● ローカル保存（未連携）</span>
@@ -154,54 +156,38 @@
       </div>
     </div>
 
-    <!-- PC向けサブヘッダータブナビゲーション ＆ モバイル同期状態バー -->
-    <div class="max-w-5xl mx-auto px-3 sm:px-4 pb-2 hidden md:flex items-center justify-between gap-2">
-      <nav class="flex items-center t-sub border p-1 rounded-xl">
-        <button type="button" onclick="switchTab('calendar')" id="nav-pc-calendar" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all">📅 カレンダー</button>
-        <button type="button" onclick="switchTab('budget')" id="nav-pc-budget" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all">📊 予算・項目表</button>
-        <button type="button" onclick="switchTab('analytics')" id="nav-pc-analytics" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all">📈 分担・立替精算</button>
-        <button type="button" onclick="switchTab('settings')" id="nav-pc-settings" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition-all">⚙️ 家族共有・設定</button>
-      </nav>
-      <div class="flex items-center gap-2 text-xs">
-        <button type="button" onclick="goToThisMonth()" class="px-2.5 py-1 rounded-lg t-sub border font-bold t-subtxt t-hover">今日・今月へ戻る</button>
-        <span id="pc-month-status-pill" class="text-[11px] font-extrabold px-2.5 py-1 rounded-lg border"></span>
-      </div>
-    </div>
-
-    <!-- スマホ用 同期ステータス＆今月ショートカット極細バー -->
-    <div class="sm:hidden px-3 pb-1.5 flex items-center justify-between text-[10px] font-bold t-subtxt">
-      <button type="button" onclick="handleSyncPillClick()" class="truncate">
+    <!-- スマホ用クラウド状態バー ＆ PC用4タブナビゲーション -->
+    <div class="max-w-5xl mx-auto px-2.5 sm:px-4 pb-2 flex items-center justify-between gap-2">
+      <button type="button" onclick="handleSyncPillClick()" class="sm:hidden text-[10px] font-bold t-subtxt truncate">
         <span id="mobile-sync-pill">● ローカル保存（未連携）</span>
       </button>
-      <button type="button" onclick="goToThisMonth()" class="px-2 py-0.5 rounded-md t-sub border t-text font-extrabold shrink-0">今月へ戻る</button>
+      <nav class="hidden md:flex items-center t-sub border p-1 rounded-xl gap-1">
+        <button type="button" onclick="switchTab('calendar')" id="nav-pc-calendar" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all">📅 カレンダー</button>
+        <button type="button" onclick="switchTab('budget')" id="nav-pc-budget" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all">📊 予算・項目表</button>
+        <button type="button" onclick="switchTab('analytics')" id="nav-pc-analytics" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all">📈 分担・立替精算</button>
+        <button type="button" onclick="switchTab('settings')" id="nav-pc-settings" class="px-3 py-1.5 rounded-lg text-xs font-extrabold transition-all">⚙️ 家族共有・設定</button>
+      </nav>
+      <span id="pc-month-status-pill" class="hidden md:inline-flex text-[11px] font-extrabold px-2.5 py-1 rounded-lg border">予算内</span>
     </div>
   </header>
 
   <!-- ==================== メインコンテンツ ==================== -->
-  <main class="max-w-5xl mx-auto px-3 sm:px-4 pt-3.5 space-y-4">
+  <main class="max-w-5xl mx-auto px-2.5 sm:px-4 pt-3.5 space-y-4">
 
-    <!-- 初回プロフィール選択バナー（1タップで確定・非表示） -->
-    <div id="first-time-profile-banner" class="hidden t-card rounded-2xl border-2 p-3.5 flex flex-wrap items-center justify-between gap-3 animate-fade-in" style="border-color: var(--good-border);">
-      <div class="space-y-0.5">
-        <p class="text-xs sm:text-sm font-extrabold t-text">👋 このスマホ（端末）のマイプロフィールを選んでください</p>
-        <p class="text-[11px] t-subtxt">記帳時の初期支払元や「✍️入力者バッジ」に使われます（端末ごとに保存され、クラウド同期しても上書きされません）</p>
+    <!-- 未反映の毎月固定支出（保育園・携帯ローン等）がある月に自動表示されるワンタップ反映バナー -->
+    <div id="unrecorded-fixed-banner" class="hidden t-card rounded-2xl border-2 p-3.5 flex flex-wrap items-center justify-between gap-2.5 animate-fade-in" style="border-color: var(--blue-border); background-color: var(--blue-bg);">
+      <div class="space-y-0.5 min-w-0 flex-1">
+        <p id="unrecorded-fixed-title" class="text-xs sm:text-sm font-extrabold t-blue">📌 毎月固定の支出がまだこの月に反映されていません</p>
+        <p id="unrecorded-fixed-sub" class="text-[11px] t-subtxt truncate">設定画面で登録した毎月確定の支出（保育園・習い事・携帯ローン・家賃など）をまとめて反映できます。</p>
       </div>
       <div class="flex items-center gap-1.5 flex-wrap shrink-0">
-        <button type="button" onclick="quickSetDeviceUser('共生')" class="px-3 py-2 rounded-xl t-accent text-xs font-extrabold shadow-xs active:scale-95">👤 共生</button>
-        <button type="button" onclick="quickSetDeviceUser('明恵')" class="px-3 py-2 rounded-xl border text-xs font-extrabold active:scale-95" style="background-color: var(--warn-bg); color: var(--warn-color); border-color: var(--warn-border);">👤 明恵</button>
-        <button type="button" onclick="quickSetDeviceUser('共通')" class="px-3 py-2 rounded-xl t-sub border text-xs font-extrabold t-text active:scale-95">👥 共通</button>
+        <button type="button" onclick="applyUnappliedRecurringQuick()" class="tap-target px-3.5 py-2 rounded-xl t-accent text-xs font-extrabold shadow-sm active:scale-95">
+          ⚡ ワンタップ一括反映
+        </button>
+        <button type="button" onclick="openAutoFixedModal()" class="tap-target px-3 py-2 rounded-xl t-card border text-xs font-extrabold t-blue active:scale-95">
+          内訳を確認して反映
+        </button>
       </div>
-    </div>
-
-    <!-- 未入力月（固定費未計上月）で自動表示されるワンタップ一括計上バナー -->
-    <div id="unrecorded-fixed-banner" class="hidden t-card rounded-2xl border-2 p-3.5 flex flex-wrap items-center justify-between gap-2.5 animate-fade-in" style="border-color: var(--blue-border); background-color: var(--blue-bg);">
-      <div class="space-y-0.5">
-        <p id="unrecorded-fixed-title" class="text-xs sm:text-sm font-extrabold t-blue">📌 今月の固定費・先取り積立がまだ計上されていません</p>
-        <p class="text-[11px] t-subtxt">家賃・ローン・奨学金・NISAなどの毎月定額項目をワンタップでまとめて計上できます。</p>
-      </div>
-      <button type="button" onclick="openAutoFixedModal()" class="tap-target px-3.5 py-2 rounded-xl t-accent text-xs font-extrabold shadow-sm active:scale-95 shrink-0">
-        📌 今月の固定費・積立を一括計上
-      </button>
     </div>
 
     <!-- =================================================================== -->
@@ -216,8 +202,8 @@
             <h2 id="cal-summary-heading" class="text-sm sm:text-base font-extrabold t-text">2026年11月の家計収支サマリー</h2>
             <span id="cal-summary-status-badge" class="text-[11px] font-extrabold px-2.5 py-0.5 rounded-lg border">予算内</span>
           </div>
-          <button type="button" onclick="openAutoFixedModal()" class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl border transition-all active:scale-95" style="background-color: var(--blue-bg); color: var(--blue-color); border-color: var(--blue-border);">
-            📌 今月の固定費・積立を一括計上
+          <button type="button" onclick="openAutoFixedModal()" id="cal-recurring-btn" class="text-[11px] font-extrabold px-2.5 py-1 rounded-xl border transition-all active:scale-95" style="background-color: var(--blue-bg); color: var(--blue-color); border-color: var(--blue-border);">
+            📌 毎月固定支出をこの月に反映
           </button>
         </div>
 
@@ -357,11 +343,11 @@
       <div class="t-card rounded-2xl border p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 id="budget-tab-heading" class="text-sm sm:text-base font-extrabold t-text">📊 2026年11月 項目別 予算・実績・予算比一覧</h2>
-          <p class="text-[11px] t-subtxt mt-0.5">各項目をタップすると該当月のレシート内訳がアコーディオン展開されます</p>
+          <p class="text-[11px] t-subtxt mt-0.5">各項目をタップすると該当月のレシート・毎月固定支出の内訳がアコーディオン展開されます</p>
         </div>
         <div class="flex items-center gap-2 flex-wrap">
           <button type="button" onclick="openAutoFixedModal()" class="px-3 py-1.5 rounded-xl border text-xs font-extrabold transition-all active:scale-95" style="background-color: var(--blue-bg); color: var(--blue-color); border-color: var(--blue-border);">
-            📌 今月の固定費・積立を一括計上
+            📌 毎月固定支出を反映
           </button>
           <select id="budget-sort-select" onchange="setBudgetSort(this.value)" class="t-input border rounded-xl px-2.5 py-1.5 text-xs font-bold outline-none cursor-pointer">
             <option value="default">シート標準順</option>
@@ -389,7 +375,7 @@
           <table class="w-full text-left border-collapse">
             <thead>
               <tr class="border-b t-border text-[11px] font-extrabold t-subtxt t-sub">
-                <th class="py-2.5 pl-4 pr-2">項目名 / 備考</th>
+                <th class="py-2.5 pl-4 pr-2">項目名 / 毎月固定の内訳</th>
                 <th class="py-2.5 px-2 text-right whitespace-nowrap">月間予算 <span class="font-normal text-[10px]">(構成比%)</span></th>
                 <th class="py-2.5 px-2 text-right whitespace-nowrap">実績合計</th>
                 <th class="py-2.5 px-3 w-56">予算比（進捗バー）</th>
@@ -597,7 +583,7 @@
         <div class="t-card rounded-2xl border p-4 space-y-3">
           <div>
             <h2 class="text-sm font-extrabold t-text">👛 夫婦お小遣い枠の配分設定</h2>
-            <p class="text-xs t-subtxt">初期値：共生 ¥25,000・明恵 ¥25,000（自由に変更可能）</p>
+            <p class="text-xs t-subtxt">初期値：共生 ¥30,000・明恵 ¥20,000（自由に変更可能）</p>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
@@ -617,19 +603,27 @@
         </div>
       </div>
 
-      <!-- 5. 全14項目 予算カスタマイズ -->
-      <div class="t-card rounded-2xl border p-4 space-y-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b t-border">
-          <div>
-            <h2 class="text-sm sm:text-base font-extrabold t-text">📋 全14項目 月間予算カスタマイズ</h2>
-            <p class="text-xs t-subtxt">金額を変更すると構成比(%)がリアルタイム再計算されます</p>
+      <!-- 5. 全14項目 月間予算 ＆ 毎月固定支出のカスタマイズ -->
+      <div class="t-card rounded-2xl border-2 p-4 space-y-4" style="border-color: var(--blue-border);">
+        <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b t-border">
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 class="text-sm sm:text-base font-extrabold t-text">📋 全14項目 月間予算 ＆ 毎月固定支出のカスタマイズ</h2>
+              <span class="text-[10px] font-extrabold px-2 py-0.5 rounded-md border" style="background-color: var(--blue-bg); color: var(--blue-color); border-color: var(--blue-border);">内訳自由登録</span>
+            </div>
+            <p class="text-xs t-subtxt">各項目ごとに毎月確定で出るお金（例：保育園 ¥7,000、携帯ローン ¥4,994 など）を自由に追加・消去できます。</p>
           </div>
-          <div class="text-right">
-            <span class="text-[10px] font-bold t-subtxt block">月間予算 合計</span>
-            <span id="settings-budget-total-val" class="text-lg font-extrabold t-blue">¥404,000</span>
+          <div class="flex items-center gap-3 ml-auto">
+            <div class="text-right">
+              <span class="text-[10px] font-bold t-subtxt block">月間予算 合計</span>
+              <span id="settings-budget-total-val" class="text-lg font-extrabold t-blue">¥404,000</span>
+            </div>
+            <button type="button" onclick="saveBudgetSettingsAndOpenApply()" class="tap-target px-3.5 py-2 rounded-xl t-accent text-xs font-extrabold shadow-sm active:scale-95 shrink-0">
+              📌 選択月に固定支出を反映
+            </button>
           </div>
         </div>
-        <div id="settings-budget-rows" class="space-y-2"></div>
+        <div id="settings-budget-rows" class="space-y-3"></div>
       </div>
 
       <!-- 6. JSONバックアップ保存 / 復元 / 初期化 -->
@@ -897,22 +891,27 @@
         <h3 class="text-base font-extrabold t-text">👤 マイプロフィール切替</h3>
         <button type="button" onclick="closeProfileModal()" class="p-1.5 rounded-xl t-hover t-subtxt">✕</button>
       </div>
-      <p class="text-xs t-subtxt">このスマホを使う人を選んでください（「👤 共生」「👤 明恵」「👥 共通」からいつでも切り替えられます）。</p>
-      <div class="grid grid-cols-3 gap-2" id="modal-profile-buttons"></div>
+      <p class="text-xs t-subtxt leading-relaxed">このスマホを使う人を選択してください。お小遣い記帳時の初期選択や明細の入力者バッジ（✍️）に反映されます。</p>
+      <div id="profile-modal-buttons" class="grid grid-cols-3 gap-2"></div>
     </div>
   </div>
 
-  <!-- ==================== 📌 固定費・先取り積立 一括計上モーダル（選択月完全連動） ==================== -->
+  <!-- ==================== 📌 毎月固定支出の月次反映モーダル（選択月完全連動・二重計上防止） ==================== -->
   <div id="auto-fixed-modal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 animate-fade-in" onclick="if(event.target===this)closeAutoFixedModal()">
-    <div class="t-card w-full max-w-md rounded-3xl border p-5 space-y-4 animate-slide-up">
+    <div class="t-card w-full max-w-lg rounded-3xl border p-5 space-y-4 animate-slide-up max-h-[90vh] flex flex-col">
       <div>
-        <h3 id="auto-fixed-modal-heading" class="text-base font-extrabold t-text">📌 2026年11月の固定費・積立を一括計上</h3>
-        <p class="text-xs t-subtxt mt-1">選択中の月に未計上の定額項目を毎月1日付でまとめて記帳します（すでに計上済みの項目は自動でチェックが外れています）。</p>
+        <h3 id="auto-fixed-modal-heading" class="text-base font-extrabold t-text">📌 2026年11月に毎月固定の支出を反映</h3>
+        <p class="text-xs t-subtxt mt-1">設定タブで登録した「毎月固定の支出」を1日付の明細として反映します。すでに反映済みの内訳は自動でチェックが外れているため二重計上されません。</p>
       </div>
-      <div id="auto-fixed-items" class="space-y-1.5 max-h-64 overflow-y-auto"></div>
-      <div class="flex items-center justify-end gap-2 pt-1">
-        <button type="button" onclick="closeAutoFixedModal()" class="px-4 py-2.5 rounded-xl t-sub border text-xs font-bold t-text">キャンセル</button>
-        <button type="button" onclick="commitAutoFixedItems()" class="px-4 py-2.5 rounded-xl t-accent text-xs font-extrabold shadow-sm">選択した項目を一括計上</button>
+      <div id="auto-fixed-items" class="space-y-2 overflow-y-auto pr-1 flex-1 min-h-[120px] max-h-[55vh]"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t t-border">
+        <button type="button" onclick="closeAutoFixedModal(); switchTab('settings');" class="text-xs font-extrabold t-blue underline">
+          ⚙️ 固定支出の内訳を編集する
+        </button>
+        <div class="flex items-center gap-2 ml-auto">
+          <button type="button" onclick="closeAutoFixedModal()" class="px-4 py-2.5 rounded-xl t-sub border text-xs font-bold t-text">キャンセル</button>
+          <button type="button" onclick="commitAutoFixedItems()" class="px-4 py-2.5 rounded-xl t-accent text-xs font-extrabold shadow-sm">チェックした固定支出を反映</button>
+        </div>
       </div>
     </div>
   </div>
@@ -937,71 +936,140 @@
   <!-- ==================== メインJavaScript ==================== -->
   <script>
     // =========================================================================
-    // 1. 定数・ストレージキー・6種くすみパステルカラーテーマ定義
+    // 1. ストレージキー・定数・テーマプリセット・日付ヘルパー
     // =========================================================================
-    const STATE_KEY_V2   = 'kakeibo_2026_v2_state';
-    const DEVICE_KEY_V2  = 'kakeibo_2026_v2_device';
-    const LEGACY_V1_KEY  = 'kakeibo_2026_v1';
-    const LEGACY_V1_CLOUD = 'kakeibo_2026_cloud_v1';
-
-    const SEED_TIMESTAMP = 1732600000000;
+    const STATE_KEY_V2    = 'kakeibo_2026_v2_state';
+    const DEVICE_KEY_V2   = 'kakeibo_2026_v2_device';
+    const LEGACY_V1_CLOUD = 'kakeibo_2026_cloud_config';
+    const SEED_TIMESTAMP  = 1732500000000;
 
     const THEME_PRESETS = [
-      { name: 'クリーム',       hex: '#fdfbf7' },
-      { name: 'くすみピンク',   hex: '#f8eef0' },
-      { name: 'セージグリーン', hex: '#eff5f1' },
-      { name: 'ミスティブルー', hex: '#eef4f8' },
-      { name: 'ラベンダー',     hex: '#f3f0f9' },
-      { name: 'ダークモード',   hex: '#1c222d' }
+      { id: 'cream',    name: 'クリーム',       hex: '#fdfbf7' },
+      { id: 'pink',     name: 'くすみピンク',   hex: '#f6ecf0' },
+      { id: 'sage',     name: 'セージグリーン', hex: '#e8efe9' },
+      { id: 'misty',    name: 'ミスティブルー', hex: '#e8eef5' },
+      { id: 'lavender', name: 'ラベンダー',     hex: '#f1eef9' },
+      { id: 'dark',     name: 'ダークネイビー', hex: '#0f172a' }
     ];
 
     const TYPE_META = {
-      fixed:     { label: '確定固定費',       short: '固定費',   color: '#2563eb' },
-      variable:  { label: '日常変動費',       short: '変動費',   color: '#059669' },
-      allowance: { label: 'お小遣い',         short: 'お小遣い', color: '#d97706' },
-      saving:    { label: '先取り貯蓄・積立', short: '積立',     color: '#7c3aed' }
+      fixed:     { label: '確定固定費', short: '固定費' },
+      variable:  { label: '日常変動費', short: '変動費' },
+      allowance: { label: '夫婦小遣い', short: '小遣い' },
+      saving:    { label: '先取り積立', short: '積立' }
     };
 
-    const DONUT_PALETTE = [
-      '#0f766e', '#2563eb', '#d97706', '#7c3aed', '#db2777', '#0891b2', '#65a30d', '#dc2626'
+    const CHART_COLORS = [
+      '#0f766e', '#2563eb', '#d97706', '#dc2626', '#7c3aed',
+      '#0891b2', '#059669', '#db2777', '#4f46e5', '#64748b'
     ];
 
-    // 現在日付（リアルタイム取得）
     function getTodayParts() {
       const now = new Date();
-      return {
-        year: now.getFullYear(),
-        month: now.getMonth() + 1,
-        day: now.getDate(),
-        ym: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`,
-        ymd: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
-      };
+      const year = now.getFullYear();
+      const month = now.getMonth() + 1;
+      const day = now.getDate();
+      const ym = `${year}-${String(month).padStart(2, '0')}`;
+      const ymd = `${ym}-${String(day).padStart(2, '0')}`;
+      return { year, month, day, ym, ymd };
     }
 
     // =========================================================================
-    // 2. 「家計2026」スプレッドシート完全準拠 14項目マスター＆初期データ
+    // 2. 「家計2026」スプレッドシート完全準拠 14項目マスター＆毎月固定支出初期値
     // =========================================================================
     function createDefaultCategories() {
       return [
-        { id: 'housing',     name: '住居費（家賃・駐車場込）', budget: 83400, refShare: 20.9, type: 'fixed',     isFixed: true,  isSaving: false, isPocket: false, autoFixed: 83400, icon: '🏠', note: '確定枠：家計を支える最大の低リスク固定費' },
-        { id: 'car_loan',    name: '車のローン',               budget: 23800, refShare: 6.0,  type: 'fixed',     isFixed: true,  isSaving: false, isPocket: false, autoFixed: 23800, icon: '🚗', note: '確定枠：残り7年' },
-        { id: 'scholarship', name: '奨学金返済',               budget: 14200, refShare: 3.6,  type: 'fixed',     isFixed: true,  isSaving: false, isPocket: false, autoFixed: 14200, icon: '🎓', note: '確定枠：確実に返済していく枠' },
-        { id: 'gasoline',    name: 'ガソリン代',               budget: 15000, refShare: 3.8,  type: 'variable',  isFixed: false, isSaving: false, isPocket: false, autoFixed: 0,     icon: '⛽', note: '確定枠：車・バイクの活動費' },
-        { id: 'comm',        name: '通信費',                   budget: 11000, refShare: 2.8,  type: 'fixed',     isFixed: true,  isSaving: false, isPocket: false, autoFixed: 10740, icon: '📱', note: '確定枠：夫婦スマホ＋ネット' },
-        { id: 'insurance',   name: '保険料',                   budget: 870,   refShare: 0.2,  type: 'fixed',     isFixed: true,  isSaving: false, isPocket: false, autoFixed: 990,   icon: '🛡️', note: '確定枠：破格のスリムさを維持' },
-        { id: 'education',   name: '教育・子ども費',           budget: 24000, refShare: 6.0,  type: 'fixed',     isFixed: true,  isSaving: false, isPocket: false, autoFixed: 17000, icon: '👶', note: '確定枠：習い事1.7万円＋園代7千円のリアル総額' },
-        { id: 'food',        name: '食費',                     budget: 70000, refShare: 17.5, type: 'variable',  isFixed: false, isSaving: false, isPocket: false, autoFixed: 0,     icon: '🍽️', note: '3人家族でしっかり食べつつ、外食も楽しめる予算' },
-        { id: 'utilities',   name: '水道光熱費',               budget: 24000, refShare: 6.0,  type: 'variable',  isFixed: false, isSaving: false, isPocket: false, autoFixed: 0,     icon: '💡', note: '平均値。季節の変動に備えた均し予算' },
-        { id: 'car_reserve', name: '車検・税金・保険積立',     budget: 10000, refShare: 2.5,  type: 'saving',    isFixed: false, isSaving: true,  isPocket: false, autoFixed: 10000, icon: '🔧', note: '2台分の維持用・別口座に毎月隔離' },
-        { id: 'daily',       name: '日用品・雑費',             budget: 14000, refShare: 3.5,  type: 'variable',  isFixed: false, isSaving: false, isPocket: false, autoFixed: 0,     icon: '🧻', note: '日用消耗品、衣服、学用品代、医療費' },
-        { id: 'allowance',   name: '小遣い（夫婦分）',         budget: 50000, refShare: 12.5, type: 'allowance', isFixed: false, isSaving: false, isPocket: true,  autoFixed: 0,     icon: '👛', note: '夫婦お小遣い（初期値：共生 ¥25,000・明恵 ¥25,000）' },
-        { id: 'leisure',     name: '娯楽・レジャー費',         budget: 13730, refShare: 3.4,  type: 'variable',  isFixed: false, isSaving: false, isPocket: false, autoFixed: 0,     icon: '🎡', note: '週末のお出かけやプチ外食の予算' },
-        { id: 'investment',  name: '貯蓄・投資（NISA等）',     budget: 50000, refShare: 12.5, type: 'saving',    isFixed: false, isSaving: true,  isPocket: false, autoFixed: 50000, icon: '📈', note: '先取り貯蓄：毎月確実に資産が増えるライン' }
+        {
+          id: 'housing', name: '住居費（家賃・駐車場込）', budget: 83400, refShare: 20.9,
+          type: 'fixed', isFixed: true, isSaving: false, isPocket: false, icon: '🏠',
+          recurringItems: [
+            { id: 'rec_rent', name: '家賃・駐車場', amount: 83400, payer: '共通' }
+          ]
+        },
+        {
+          id: 'car_loan', name: '車のローン', budget: 23800, refShare: 6.0,
+          type: 'fixed', isFixed: true, isSaving: false, isPocket: false, icon: '🚗',
+          recurringItems: [
+            { id: 'rec_carloan', name: '車のローン', amount: 23800, payer: '共通' }
+          ]
+        },
+        {
+          id: 'scholarship', name: '奨学金返済', budget: 14200, refShare: 3.6,
+          type: 'fixed', isFixed: true, isSaving: false, isPocket: false, icon: '🎓',
+          recurringItems: [
+            { id: 'rec_scholar', name: '奨学金返済', amount: 14200, payer: '共通' }
+          ]
+        },
+        {
+          id: 'gasoline', name: 'ガソリン代', budget: 15000, refShare: 3.8,
+          type: 'variable', isFixed: false, isSaving: false, isPocket: false, icon: '⛽',
+          recurringItems: []
+        },
+        {
+          id: 'comm', name: '通信費', budget: 11000, refShare: 2.8,
+          type: 'fixed', isFixed: true, isSaving: false, isPocket: false, icon: '📱',
+          recurringItems: []
+        },
+        {
+          id: 'insurance', name: '保険料', budget: 870, refShare: 0.2,
+          type: 'fixed', isFixed: true, isSaving: false, isPocket: false, icon: '🛡️',
+          recurringItems: [
+            { id: 'rec_ins', name: '保険料', amount: 870, payer: '共通' }
+          ]
+        },
+        {
+          id: 'education', name: '教育・子ども費', budget: 24000, refShare: 6.0,
+          type: 'fixed', isFixed: true, isSaving: false, isPocket: false, icon: '👶',
+          recurringItems: [
+            { id: 'rec_hoiku', name: '保育園', amount: 7000, payer: '共通' },
+            { id: 'rec_lesson', name: '習い事', amount: 17000, payer: '共通' }
+          ]
+        },
+        {
+          id: 'food', name: '食費', budget: 70000, refShare: 17.5,
+          type: 'variable', isFixed: false, isSaving: false, isPocket: false, icon: '🍽️',
+          recurringItems: []
+        },
+        {
+          id: 'utilities', name: '水道光熱費', budget: 24000, refShare: 6.0,
+          type: 'variable', isFixed: false, isSaving: false, isPocket: false, icon: '💡',
+          recurringItems: []
+        },
+        {
+          id: 'car_reserve', name: '車検・税金・保険積立', budget: 10000, refShare: 2.5,
+          type: 'saving', isFixed: false, isSaving: true, isPocket: false, icon: '🔧',
+          recurringItems: []
+        },
+        {
+          id: 'daily', name: '日用品・雑費', budget: 14000, refShare: 3.5,
+          type: 'variable', isFixed: false, isSaving: false, isPocket: false, icon: '🧻',
+          recurringItems: []
+        },
+        {
+          id: 'allowance', name: '小遣い（夫婦分）', budget: 50000, refShare: 12.5,
+          type: 'allowance', isFixed: false, isSaving: false, isPocket: true, icon: '👛',
+          recurringItems: [
+            { id: 'rec_p_kyosei_phone', name: '携帯ローン（共生）', amount: 4994, payer: '共生' },
+            { id: 'rec_p_akie_phone', name: '携帯ローン（明恵）', amount: 2085, payer: '明恵' }
+          ]
+        },
+        {
+          id: 'leisure', name: '娯楽・レジャー費', budget: 13730, refShare: 3.4,
+          type: 'variable', isFixed: false, isSaving: false, isPocket: false, icon: '🎡',
+          recurringItems: []
+        },
+        {
+          id: 'investment', name: '貯蓄・投資（NISA等）', budget: 50000, refShare: 12.5,
+          type: 'saving', isFixed: false, isSaving: true, isPocket: false, icon: '📈',
+          recurringItems: [
+            { id: 'rec_nisa', name: '先取り貯蓄・NISA', amount: 50000, payer: '共通' }
+          ]
+        }
       ];
     }
 
     function createSeedState() {
-      const mkTx = (id, date, categoryId, payer, amount, memo, createdBy = '共生') => ({
+      const mkTx = (id, date, categoryId, payer, amount, memo, createdBy = '共生', recurringId = null) => ({
         id,
         date,
         categoryId,
@@ -1009,6 +1077,7 @@
         amount,
         memo,
         createdBy,
+        ...(recurringId ? { recurringId, isRecurring: true } : {}),
         updatedAt: SEED_TIMESTAMP
       });
 
@@ -1031,14 +1100,14 @@
       // 2026年11月 支出（合計 ¥377,582）＆ 2026年12月 支出（合計 ¥148,115）
       const transactions = [
         // --- 2026-11 固定費・先取り積立計上分 ---
-        mkTx('seed_202611_housing',   '2026-11-01', 'housing',     '共通', 83400, '住居費（家賃・駐車場込）'),
-        mkTx('seed_202611_carloan',   '2026-11-01', 'car_loan',    '共通', 23800, '車のローン引落'),
-        mkTx('seed_202611_scholar',   '2026-11-01', 'scholarship', '共通', 14200, '奨学金返済'),
-        mkTx('seed_202611_nisa',      '2026-11-01', 'investment',  '共通', 50000, '先取りNISA積立'),
+        mkTx('seed_202611_housing',   '2026-11-01', 'housing',     '共通', 83400, '家賃・駐車場', '共生', 'rec_rent'),
+        mkTx('seed_202611_carloan',   '2026-11-01', 'car_loan',    '共通', 23800, '車のローン', '共生', 'rec_carloan'),
+        mkTx('seed_202611_scholar',   '2026-11-01', 'scholarship', '共通', 14200, '奨学金返済', '共生', 'rec_scholar'),
+        mkTx('seed_202611_nisa',      '2026-11-01', 'investment',  '共通', 50000, '先取り貯蓄・NISA', '共生', 'rec_nisa'),
         mkTx('seed_202611_comm',      '2026-11-25', 'comm',        '共通', 10740, '夫婦スマホ＋ネット'),
-        mkTx('seed_202611_ins',       '2026-11-25', 'insurance',   '共通', 990,   '月額保険料'),
-        mkTx('seed_202611_edu_1',     '2026-11-05', 'education',   '共通', 17000, '習い事固定枠'),
-        mkTx('seed_202611_edu_2',     '2026-11-16', 'education',   '共通', 11659, '園代・諸費等', '明恵'),
+        mkTx('seed_202611_ins',       '2026-11-25', 'insurance',   '共通', 990,   '保険料', '共生', 'rec_ins'),
+        mkTx('seed_202611_edu_1',     '2026-11-05', 'education',   '共通', 17000, '習い事', '共生', 'rec_lesson'),
+        mkTx('seed_202611_edu_2',     '2026-11-16', 'education',   '共通', 11659, '保育園・諸費等', '明恵', 'rec_hoiku'),
 
         // --- 2026-11 ガソリン代（計 ¥14,426：共通 ¥2,332、明恵 ¥12,094） ---
         mkTx('seed_202611_gas_c',     '2026-11-08', 'gasoline',    '共通', 2332,  'ガソリン給油（共通）', '共生'),
@@ -1070,7 +1139,7 @@
 
         // --- 2026-11 小遣い（夫婦分）計 ¥41,570 ---
         // 共生 ¥21,675（携帯ローン ¥4,994、昼ごはん ¥1,230、法人補助 -¥450、その他 ¥15,901）
-        mkTx('seed_202611_alk_01',    '2026-11-05', 'allowance',   '共生', 4994,  '携帯ローン', '共生'),
+        mkTx('seed_202611_alk_01',    '2026-11-05', 'allowance',   '共生', 4994,  '携帯ローン（共生）', '共生', 'rec_p_kyosei_phone'),
         mkTx('seed_202611_alk_02',    '2026-11-07', 'allowance',   '共生', 1230,  '昼ごはん', '共生'),
         mkTx('seed_202611_alk_03',    '2026-11-07', 'allowance',   '共生', -450,  '法人補助（昼食補助相殺）', '共生'),
         mkTx('seed_202611_alk_04',    '2026-11-12', 'allowance',   '共生', 1901,  'コンビニ・カフェ・軽食', '共生'),
@@ -1078,7 +1147,7 @@
 
         // 明恵 ¥19,895（Edyチャージ ¥3,000、携帯ローン ¥2,085、その他買い物 ¥14,810）
         mkTx('seed_202611_ala_01',    '2026-11-03', 'allowance',   '明恵', 3000,  'Edyチャージ', '明恵'),
-        mkTx('seed_202611_ala_02',    '2026-11-05', 'allowance',   '明恵', 2085,  '携帯ローン', '明恵'),
+        mkTx('seed_202611_ala_02',    '2026-11-05', 'allowance',   '明恵', 2085,  '携帯ローン（明恵）', '明恵', 'rec_p_akie_phone'),
         mkTx('seed_202611_ala_03',    '2026-11-15', 'allowance',   '明恵', 5010,  'ランチ・日用小物', '明恵'),
         mkTx('seed_202611_ala_04',    '2026-11-21', 'allowance',   '明恵', 9800,  '美容・その他買い物', '明恵'),
 
@@ -1088,11 +1157,11 @@
         mkTx('seed_202611_lei_03',    '2026-11-23', 'leisure',     '共通', 1480,  '週末プチ外食（共通調整）'),
 
         // --- 2026-12 支出（合計 ¥148,115） ---
-        mkTx('seed_202612_housing',   '2026-12-01', 'housing',     '共通', 83400, '12月 住居費（家賃・駐車場込）'),
-        mkTx('seed_202612_carloan',   '2026-12-01', 'car_loan',    '共通', 23800, '12月 車のローン'),
-        mkTx('seed_202612_scholar',   '2026-12-01', 'scholarship', '共通', 14200, '12月 奨学金返済'),
-        mkTx('seed_202612_ins',       '2026-12-02', 'insurance',   '共通', 990,   '12月 保険料'),
-        mkTx('seed_202612_edu',       '2026-12-05', 'education',   '共通', 17000, '12月 教育・子ども費（習い事）'),
+        mkTx('seed_202612_housing',   '2026-12-01', 'housing',     '共通', 83400, '家賃・駐車場', '共生', 'rec_rent'),
+        mkTx('seed_202612_carloan',   '2026-12-01', 'car_loan',    '共通', 23800, '車のローン', '共生', 'rec_carloan'),
+        mkTx('seed_202612_scholar',   '2026-12-01', 'scholarship', '共通', 14200, '奨学金返済', '共生', 'rec_scholar'),
+        mkTx('seed_202612_ins',       '2026-12-02', 'insurance',   '共通', 990,   '保険料', '共生', 'rec_ins'),
+        mkTx('seed_202612_edu',       '2026-12-05', 'education',   '共通', 17000, '習い事', '共生', 'rec_lesson'),
         mkTx('seed_202612_food',      '2026-12-03', 'food',        '共通', 2580,  'スーパー食材'),
         mkTx('seed_202612_ala',       '2026-12-04', 'allowance',   '明恵', 3000,  'Edyチャージ', '明恵'),
         mkTx('seed_202612_lei_01',    '2026-12-06', 'leisure',     '共通', 1665,  '週末お出かけ'),
@@ -1100,7 +1169,7 @@
       ];
 
       return {
-        version: 2,
+        version: 2.2,
         categories: createDefaultCategories(),
         transactions,
         incomes,
@@ -1108,8 +1177,8 @@
         settings: {
           themeBg: '#fdfbf7',
           allowanceSplit: {
-            '共生': 25000,
-            '明恵': 25000
+            '共生': 30000,
+            '明恵': 20000
           }
         },
         settingsUpdatedAt: SEED_TIMESTAMP,
@@ -1189,54 +1258,39 @@
       setElText('analytics-donut-heading', `🍩 ${label} 支出構成比ドーナツチャート`);
       setElText('analytics-bars-heading', `📊 ${label} 予算 vs 実績 横棒グラフ`);
       setElText('income-modal-heading', `💰 ${label}の手取り収入設定`);
-      setElText('auto-fixed-modal-heading', `📌 ${label}の固定費・積立を一括計上`);
-      setElText('unrecorded-fixed-title', `📌 ${label}の固定費・先取り積立がまだ計上されていません`);
+      setElText('auto-fixed-modal-heading', `📌 ${label}に毎月固定の支出を反映`);
     }
 
     // =========================================================================
     // 4. 月移動・年またぎ・選択日自動連動ロジック（バグ完全修正コア）
     // =========================================================================
     function setYearMonth(year, month) {
-      // JavaScriptのDateコンストラクタで 12月→翌1月、1月→前年12月 の年またぎを厳密正規化
-      const normalized = new Date(year, month - 1, 1);
+      const normalized = new Date(Number(year), Number(month) - 1, 1);
       uiState.currentYear = normalized.getFullYear();
       uiState.currentMonth = normalized.getMonth() + 1;
       uiState.pickerYear = uiState.currentYear;
 
-      const targetYm = getActiveYm();
+      const ym = getActiveYm();
       const today = getTodayParts();
-
-      // 月を切り替えた際、選択中の日付を「今月なら今日」「それ以外の月ならその月の1日」へ確実に更新
-      if (targetYm === today.ym) {
-        uiState.selectedDate = today.ymd;
-      } else {
-        uiState.selectedDate = `${targetYm}-01`;
-      }
-
-      const nativeInput = document.getElementById('native-month-input');
-      if (nativeInput) nativeInput.value = targetYm;
+      uiState.selectedDate = (ym === today.ym) ? today.ymd : `${ym}-01`;
 
       renderAll();
     }
 
     function changeMonth(delta) {
-      setYearMonth(uiState.currentYear, uiState.currentMonth + delta);
+      setYearMonth(uiState.currentYear, uiState.currentMonth + Number(delta));
     }
 
     function goToThisMonth() {
       const today = getTodayParts();
-      uiState.currentYear = today.year;
-      uiState.currentMonth = today.month;
-      uiState.pickerYear = today.year;
-      uiState.selectedDate = today.ymd;
-      renderAll();
+      setYearMonth(today.year, today.month);
     }
 
     function openMonthPickerModal() {
       uiState.pickerYear = uiState.currentYear;
-      const nativeInput = document.getElementById('native-month-input');
-      if (nativeInput) nativeInput.value = getActiveYm();
       renderMonthPickerGrid();
+      const nativeInp = document.getElementById('native-month-input');
+      if (nativeInp) nativeInp.value = getActiveYm();
       document.getElementById('month-picker-modal').classList.remove('hidden');
     }
 
@@ -1245,7 +1299,7 @@
     }
 
     function shiftPickerYear(delta) {
-      uiState.pickerYear += delta;
+      uiState.pickerYear += Number(delta);
       renderMonthPickerGrid();
     }
 
@@ -1253,20 +1307,19 @@
       setElText('picker-year-label', `${uiState.pickerYear}年`);
       const grid = document.getElementById('picker-months-grid');
       if (!grid) return;
-
       let html = '';
       for (let m = 1; m <= 12; m++) {
         const isCurrent = (uiState.pickerYear === uiState.currentYear && m === uiState.currentMonth);
         const ymPrefix = `${uiState.pickerYear}-${String(m).padStart(2, '0')}`;
-        const hasData = appState.transactions.some(t => (t.date || '').startsWith(ymPrefix));
+        const hasTx = appState.transactions.some(t => (t.date || '').startsWith(ymPrefix));
         html += `
           <button type="button" onclick="setYearMonth(${uiState.pickerYear}, ${m}); closeMonthPickerModal();"
-                  class="tap-target py-2.5 rounded-xl border text-xs font-extrabold flex flex-col items-center justify-center transition-all active:scale-95"
+                  class="py-2.5 rounded-xl border text-xs font-extrabold transition-all active:scale-95 flex flex-col items-center justify-center gap-0.5"
                   style="${isCurrent
                     ? 'background-color: var(--accent); color: var(--accent-fg); border-color: transparent;'
                     : 'background-color: var(--card-sub); color: var(--text-main); border-color: var(--card-border);'}">
             <span>${m}月</span>
-            ${hasData ? `<span class="w-1.5 h-1.5 rounded-full mt-0.5" style="background-color: ${isCurrent ? '#ffffff' : 'var(--good-color)'};"></span>` : `<span class="h-1.5 mt-0.5"></span>`}
+            <span class="text-[9px] ${isCurrent ? 'opacity-90' : 't-muted'}">${hasTx ? '● 記録あり' : '未入力'}</span>
           </button>
         `;
       }
@@ -1281,25 +1334,86 @@
     }
 
     // =========================================================================
-    // 5. 動的マニフェスト ＆ ユーティリティ関数群
+    // 5. 動的PWAマニフェスト＆PNGアイコン生成（Android Chrome完全対応）
     // =========================================================================
+    function generateAppIconPng(size) {
+      try {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+
+        // 角丸ティール背景
+        const r = Math.round(size * 0.22);
+        ctx.fillStyle = '#0f766e';
+        ctx.beginPath();
+        ctx.moveTo(r, 0);
+        ctx.lineTo(size - r, 0);
+        ctx.quadraticCurveTo(size, 0, size, r);
+        ctx.lineTo(size, size - r);
+        ctx.quadraticCurveTo(size, size, size - r, size);
+        ctx.lineTo(r, size);
+        ctx.quadraticCurveTo(0, size, 0, size - r);
+        ctx.lineTo(0, r);
+        ctx.quadraticCurveTo(0, 0, r, 0);
+        ctx.closePath();
+        ctx.fill();
+
+        // 家アイコンと2026テキスト描画
+        ctx.fillStyle = '#ffffff';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.font = `${Math.round(size * 0.44)}px sans-serif`;
+        ctx.fillText('🏡', size / 2, Math.round(size * 0.44));
+        ctx.font = `bold ${Math.round(size * 0.16)}px "Inter", sans-serif`;
+        ctx.fillText('家計2026', size / 2, Math.round(size * 0.80));
+
+        return canvas.toDataURL('image/png');
+      } catch (e) {
+        return '';
+      }
+    }
+
     function attachDynamicManifest() {
       try {
-        const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><rect width="128" height="128" rx="28" fill="#0f766e"/><text x="64" y="82" font-size="64" text-anchor="middle">🏡</text></svg>`;
-        const iconUrl = 'data:image/svg+xml;utf8,' + encodeURIComponent(iconSvg);
+        const png192 = generateAppIconPng(192);
+        const png512 = generateAppIconPng(512);
+        if (png192) {
+          const fav = document.getElementById('app-favicon');
+          const apl = document.getElementById('app-apple-icon');
+          if (fav) fav.href = png192;
+          if (apl) apl.href = png192;
+        }
+
+        const startUrl = (location.origin && location.origin !== 'null')
+          ? (location.origin + location.pathname)
+          : './';
+
         const manifest = {
-          name: '家計2026 — クラウド家計簿',
+          id: startUrl,
+          name: '家計2026 — クラウド家計簿＆予算管理',
           short_name: '家計2026',
+          description: '夫婦・家族共有クラウド家計簿＆予算管理アプリ',
+          lang: 'ja',
+          start_url: startUrl,
+          scope: startUrl,
           display: 'standalone',
-          start_url: location.origin + location.pathname,
+          orientation: 'portrait',
           background_color: appState.settings?.themeBg || '#fdfbf7',
           theme_color: appState.settings?.themeBg || '#fdfbf7',
-          icons: [{ src: iconUrl, sizes: '128x128', type: 'image/svg+xml' }]
+          icons: [
+            ...(png192 ? [{ src: png192, sizes: '192x192', type: 'image/png', purpose: 'any' }] : []),
+            ...(png512 ? [{ src: png512, sizes: '512x512', type: 'image/png', purpose: 'any' }] : [])
+          ]
         };
-        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+
+        // Android Chromeでblob:オリジンエラーを起こさないData URL形式のマニフェストを使用
+        const oldLink = document.getElementById('dynamic-pwa-manifest');
+        if (oldLink) oldLink.remove();
         const link = document.createElement('link');
+        link.id = 'dynamic-pwa-manifest';
         link.rel = 'manifest';
-        link.href = URL.createObjectURL(blob);
+        link.href = 'data:application/manifest+json;charset=utf-8,' + encodeURIComponent(JSON.stringify(manifest));
         document.head.appendChild(link);
       } catch (e) {}
     }
@@ -1389,97 +1503,47 @@
       }
     }
 
-    function encodeBase64Url(obj) {
-      const bytes = new TextEncoder().encode(JSON.stringify(obj));
-      let bin = '';
-      bytes.forEach(b => bin += String.fromCharCode(b));
-      return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    }
-
-    function decodeBase64Url(b64url) {
-      let b64 = b64url.replace(/-/g, '+').replace(/_/g, '/');
-      while (b64.length % 4) b64 += '=';
-      const bin = atob(b64);
-      const bytes = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-      return JSON.parse(new TextDecoder().decode(bytes));
-    }
-
-    function showToast(message, type = 'info') {
-      const box = document.getElementById('toast-container');
-      if (!box) return;
-      const el = document.createElement('div');
-      const style = type === 'success'
-        ? 'background-color: var(--good-bg); color: var(--good-color); border-color: var(--good-border);'
-        : type === 'error'
-        ? 'background-color: var(--over-bg); color: var(--over-color); border-color: var(--over-border);'
-        : 'background-color: var(--card-bg); color: var(--text-main); border-color: var(--card-border);';
-      el.className = 'pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-lg text-xs font-extrabold backdrop-blur-md animate-slide-up text-center';
-      el.style.cssText = style;
-      el.textContent = message;
-      box.appendChild(el);
-      setTimeout(() => {
-        el.style.opacity = '0';
-        el.style.transition = 'opacity 0.25s ease';
-        setTimeout(() => el.remove(), 260);
-      }, 2800);
-    }
-
-    function openConfirmModal(title, msg, okLabel, isDanger, onOk) {
-      setElText('confirm-title', title);
-      setElText('confirm-msg', msg);
-      const okBtn = document.getElementById('confirm-ok-btn');
-      okBtn.textContent = okLabel || '実行する';
-      okBtn.style.cssText = isDanger
-        ? 'background-color: var(--over-color); color: #ffffff;'
-        : 'background-color: var(--accent); color: var(--accent-fg);';
-      confirmAction = onOk;
-      okBtn.onclick = () => {
-        const fn = confirmAction;
-        closeConfirmModal();
-        if (fn) fn();
-      };
-      document.getElementById('confirm-modal').classList.remove('hidden');
-    }
-
-    function closeConfirmModal() {
-      document.getElementById('confirm-modal').classList.add('hidden');
-      confirmAction = null;
-    }
-
-    // =========================================================================
-    // 6. IDベース スマートマージ同期エンジン（iPhone & Android 同時入力保護）
-    // =========================================================================
-    function mergeRecordArrays(localArr, remoteArr, mergedDeletedIds) {
+    function mergeRecordArrays(localArr, remoteArr, deletedIds) {
       const map = new Map();
-      (Array.isArray(remoteArr) ? remoteArr : []).forEach(item => {
-        if (!item || !item.id) return;
-        const delTs = mergedDeletedIds[item.id];
-        if (delTs && delTs >= (item.updatedAt || 0)) return;
-        map.set(item.id, item);
+      (remoteArr || []).forEach(it => {
+        if (!it || !it.id) return;
+        const delTs = deletedIds[it.id] || 0;
+        if (delTs && delTs >= Number(it.updatedAt || 0)) return;
+        map.set(it.id, it);
       });
-
-      (Array.isArray(localArr) ? localArr : []).forEach(item => {
-        if (!item || !item.id) return;
-        const delTs = mergedDeletedIds[item.id];
-        if (delTs && delTs >= (item.updatedAt || 0)) return;
-        const existing = map.get(item.id);
-        if (!existing || (item.updatedAt || 0) >= (existing.updatedAt || 0)) {
-          map.set(item.id, item);
+      (localArr || []).forEach(it => {
+        if (!it || !it.id) return;
+        const delTs = deletedIds[it.id] || 0;
+        if (delTs && delTs >= Number(it.updatedAt || 0)) return;
+        const existing = map.get(it.id);
+        if (!existing || Number(it.updatedAt || 0) >= Number(existing.updatedAt || 0)) {
+          map.set(it.id, it);
         }
       });
-
       return Array.from(map.values());
     }
 
-    function normalizeCategoryFlags(cat) {
+    function normalizeCategoryFlags(cat, defaultCat = null) {
       const type = cat.type || (cat.isPocket ? 'allowance' : cat.isSaving ? 'saving' : cat.isFixed ? 'fixed' : 'variable');
+      const fallbackRec = (defaultCat && Array.isArray(defaultCat.recurringItems)) ? defaultCat.recurringItems : [];
+      const rawRec = Array.isArray(cat.recurringItems) ? cat.recurringItems : fallbackRec;
+
+      const recurringItems = rawRec.map((r, idx) => ({
+        id: r.id || `rec_${cat.id}_${idx}`,
+        name: String(r.name ?? ''),
+        amount: Math.round(Number(r.amount || 0)),
+        payer: ['共通', '共生', '明恵'].includes(r.payer)
+          ? r.payer
+          : (type === 'allowance' ? '共生' : '共通')
+      }));
+
       return {
         ...cat,
         type,
         isFixed: type === 'fixed',
         isSaving: type === 'saving',
-        isPocket: type === 'allowance'
+        isPocket: type === 'allowance',
+        recurringItems
       };
     }
 
@@ -1506,17 +1570,17 @@
       const defaultMap = Object.fromEntries(createDefaultCategories().map(c => [c.id, c]));
       const catMap = new Map();
       (remoteState.categories || []).forEach(c => {
-        if (c && c.id) catMap.set(c.id, normalizeCategoryFlags({ ...(defaultMap[c.id] || {}), ...c }));
+        if (c && c.id) catMap.set(c.id, normalizeCategoryFlags({ ...(defaultMap[c.id] || {}), ...c }, defaultMap[c.id]));
       });
       (localState.categories || []).forEach(c => {
         if (!c || !c.id) return;
         if (!catMap.has(c.id) || localSetTs >= remoteSetTs) {
-          catMap.set(c.id, normalizeCategoryFlags({ ...(defaultMap[c.id] || {}), ...c }));
+          catMap.set(c.id, normalizeCategoryFlags({ ...(defaultMap[c.id] || {}), ...c }, defaultMap[c.id]));
         }
       });
 
       return {
-        version: 2,
+        version: 2.2,
         categories: Array.from(catMap.values()),
         transactions: mergedTransactions,
         incomes: mergedIncomes,
@@ -1528,7 +1592,72 @@
     }
 
     // =========================================================================
-    // 7. ローカルストレージ優先読み込み ＆ GASクラウド自動同期
+    // 6.5 毎月固定支出（recurringItems）照合・二重計上防止エンジン
+    // =========================================================================
+    function buildRecurringTxId(ym, ruleId) {
+      return `rec_${ym.replace('-', '')}_${ruleId}`;
+    }
+
+    // 既存のv2.0/v2.1明細も含めて「この月に該当固定支出がすでに計上済みか」をスマート判定
+    function findMatchingTxForRule(monthTx, ym, catId, rule) {
+      const detId = buildRecurringTxId(ym, rule.id);
+      const rName = String(rule.name || '').trim();
+
+      return monthTx.find(t => {
+        if (t.id === detId || t.recurringId === rule.id) return true;
+        if (t.categoryId !== catId) return false;
+        const memo = String(t.memo || '');
+        if (rName && memo === rName && t.payer === rule.payer) return true;
+
+        // 初期データ・旧バージョンデータとの互換マッチ（11月・12月の二重計上防止）
+        if (rule.id === 'rec_rent' && (memo.includes('住居費') || memo.includes('家賃'))) return true;
+        if (rule.id === 'rec_carloan' && memo.includes('車のローン')) return true;
+        if (rule.id === 'rec_scholar' && memo.includes('奨学金')) return true;
+        if (rule.id === 'rec_ins' && memo.includes('保険料')) return true;
+        if (rule.id === 'rec_nisa' && memo.includes('NISA')) return true;
+        if (rule.id === 'rec_lesson' && memo.includes('習い事')) return true;
+        if (rule.id === 'rec_hoiku' && (memo.includes('保育園') || memo.includes('園代'))) return true;
+        if (rule.id === 'rec_p_kyosei_phone' && t.payer === '共生' && memo.includes('携帯ローン')) return true;
+        if (rule.id === 'rec_p_akie_phone' && t.payer === '明恵' && memo.includes('携帯ローン')) return true;
+        return false;
+      }) || null;
+    }
+
+    function getMonthlyRecurringStatusList(ym) {
+      const monthTx = appState.transactions.filter(t => (t.date || '').startsWith(ym));
+      const list = [];
+
+      appState.categories.forEach(cat => {
+        (cat.recurringItems || []).forEach(rule => {
+          const name = String(rule.name || '').trim();
+          const amt  = Math.round(Number(rule.amount || 0));
+          if (!name && amt === 0) return;
+
+          const detId = buildRecurringTxId(ym, rule.id);
+          const matchedTx = findMatchingTxForRule(monthTx, ym, cat.id, rule);
+          const wasDeletedInMonth = !matchedTx && !!appState.deletedIds[detId];
+
+          list.push({
+            categoryId: cat.id,
+            categoryName: cat.name,
+            icon: cat.icon,
+            ruleId: rule.id,
+            detId,
+            name: name || cat.name,
+            amount: amt,
+            payer: rule.payer || '共通',
+            appliedTx: matchedTx,
+            wasDeletedInMonth,
+            needsApply: !matchedTx && !wasDeletedInMonth && amt !== 0
+          });
+        });
+      });
+
+      return list;
+    }
+
+    // =========================================================================
+    // 7. ローカルストレージ優先読み込み ＆ マイグレーション ＆ GAS同期
     // =========================================================================
     function loadInitialStorage() {
       try {
@@ -1553,11 +1682,23 @@
         if (rawV2) {
           const parsed = JSON.parse(rawV2);
           if (parsed && Array.isArray(parsed.categories)) {
-            const defaultMap = Object.fromEntries(createDefaultCategories().map(c => [c.id, c]));
+            const defaultCats = createDefaultCategories();
+            const defaultMap = Object.fromEntries(defaultCats.map(c => [c.id, c]));
+            const migratedCats = parsed.categories.map(c =>
+              normalizeCategoryFlags({ ...(defaultMap[c.id] || {}), ...c }, defaultMap[c.id])
+            );
+            // 万一不足カテゴリがあれば補完
+            defaultCats.forEach(dc => {
+              if (!migratedCats.some(mc => mc.id === dc.id)) {
+                migratedCats.push(normalizeCategoryFlags(dc, dc));
+              }
+            });
+
             appState = {
               ...createSeedState(),
               ...parsed,
-              categories: parsed.categories.map(c => normalizeCategoryFlags({ ...(defaultMap[c.id] || {}), ...c })),
+              version: 2.2,
+              categories: migratedCats,
               transactions: Array.isArray(parsed.transactions) ? parsed.transactions : (parsed.expenses || []),
               incomes: Array.isArray(parsed.incomes) ? parsed.incomes : [],
               deletedIds: parsed.deletedIds || {}
@@ -1696,113 +1837,29 @@
     });
 
     // =========================================================================
-    // 8. 家族招待リンク（URLハッシュ / クエリ両対応）自動セットアップ
+    // 8. テーマカラー自動コントラスト制御 ＆ 共通通知・クリップボード
     // =========================================================================
-    function checkInviteParamsOnBoot() {
-      let rawToken = '';
-      const hash = location.hash || '';
-      const searchParams = new URLSearchParams(location.search || '');
-
-      if (hash.startsWith('#invite=')) {
-        rawToken = hash.slice('#invite='.length);
-      } else if (searchParams.has('invite')) {
-        rawToken = searchParams.get('invite') || '';
-      }
-
-      if (!rawToken) return false;
-
-      try {
-        const payload = decodeBase64Url(rawToken);
-        if (payload && payload.gasUrl) {
-          deviceConfig.gasUrl = String(payload.gasUrl).trim();
-          deviceConfig.secretKey = String(payload.secretKey || '').trim();
-          if (['共生', '明恵', '共通'].includes(payload.suggestedUser)) {
-            deviceConfig.userName = payload.suggestedUser;
-          }
-          deviceConfig.profileConfirmed = true;
-          saveDeviceConfig();
-
-          history.replaceState(null, document.title, location.pathname);
-
-          openWelcomeInviteModal();
-          smartSyncWithCloud(true);
-          return true;
-        }
-      } catch (e) {
-        showToast('招待リンクの読み取りに失敗しました', 'error');
-      }
-      return false;
-    }
-
-    function openWelcomeInviteModal() {
-      renderWelcomeModalControls();
-      document.getElementById('welcome-invite-modal').classList.remove('hidden');
-    }
-
-    function renderWelcomeModalControls() {
-      const wrap = document.getElementById('welcome-user-buttons');
-      const profiles = [
-        { key: '共生', icon: '👤' },
-        { key: '明恵', icon: '👤' },
-        { key: '共通', icon: '👥' }
-      ];
-      wrap.innerHTML = profiles.map(p => {
-        const active = deviceConfig.userName === p.key;
-        return `
-          <button type="button" onclick="selectWelcomeUser('${p.key}')"
-                  class="tap-target py-3 px-2 rounded-2xl border text-xs sm:text-sm font-extrabold transition-all"
-                  style="${active
-                    ? 'background-color: var(--accent); color: var(--accent-fg); border-color: transparent;'
-                    : 'background-color: var(--card-sub); color: var(--text-main); border-color: var(--card-border);'}">
-            ${p.icon} ${p.key}
-          </button>
-        `;
-      }).join('');
-
-      const isAndroid = /android/i.test(navigator.userAgent);
-      document.getElementById('welcome-os-guide-box').innerHTML = isAndroid
-        ? `<p class="font-extrabold t-text">🤖 Android (Chrome) ホーム画面追加ガイド</p>
-           <p class="t-subtxt">右上の <strong>[⋮]</strong> をタップ ＞ <strong>「ホーム画面に追加」</strong>（または「アプリをインストール」）を選ぶと、全画面の家計簿アプリになります。</p>`
-        : `<p class="font-extrabold t-text">🍎 iPhone (Safari) ホーム画面追加ガイド</p>
-           <p class="t-subtxt">画面下の共有アイコン <strong>[↑]</strong> をタップ ＞ <strong>「ホーム画面に追加」</strong> を選ぶと、いつでも1タップで開けます。</p>`;
-    }
-
-    function selectWelcomeUser(u) {
-      deviceConfig.userName = u;
-      deviceConfig.profileConfirmed = true;
-      saveDeviceConfig();
-      renderProfileHeader();
-      renderWelcomeModalControls();
-    }
-
-    function finishWelcomeSetup() {
-      document.getElementById('welcome-invite-modal').classList.add('hidden');
-      renderAll();
-      showToast(`マイプロフィール「${deviceConfig.userName}」で開始しました！`, 'success');
-    }
-
-    // =========================================================================
-    // 9. カラーテーマ（6種くすみ・パステル＆自動コントラスト計算）
-    // =========================================================================
-    function selectThemeColor(hex, saveToState = false) {
+    function selectThemeColor(hex, save = true) {
       const validHex = /^#[0-9A-Fa-f]{6}$/.test(String(hex || '').trim()) ? String(hex).trim() : '#fdfbf7';
+      if (!appState.settings) appState.settings = {};
       appState.settings.themeBg = validHex;
 
       const r = parseInt(validHex.slice(1, 3), 16);
       const g = parseInt(validHex.slice(3, 5), 16);
       const b = parseInt(validHex.slice(5, 7), 16);
       const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-      const isLight = lum > 0.50;
+      const isLight = lum > 0.5;
 
       const root = document.documentElement.style;
       root.setProperty('--bg', validHex);
-      document.getElementById('meta-theme-color').setAttribute('content', validHex);
+      const metaTheme = document.getElementById('meta-theme-color');
+      if (metaTheme) metaTheme.setAttribute('content', validHex);
 
       if (isLight) {
         root.setProperty('--card-bg', 'rgba(255, 255, 255, 0.92)');
         root.setProperty('--card-sub', 'rgba(15, 23, 42, 0.038)');
-        root.setProperty('--card-border', 'rgba(15, 23, 42, 0.092)');
-        root.setProperty('--header-bg', 'rgba(255, 255, 255, 0.91)');
+        root.setProperty('--card-border', 'rgba(15, 23, 42, 0.09)');
+        root.setProperty('--header-bg', 'rgba(255, 255, 255, 0.92)');
         root.setProperty('--input-bg', 'rgba(255, 255, 255, 0.98)');
         root.setProperty('--hover-bg', 'rgba(15, 23, 42, 0.05)');
         root.setProperty('--text-main', '#0f172a');
@@ -1823,80 +1880,132 @@
         root.setProperty('--accent', '#0f766e');
         root.setProperty('--accent-fg', '#ffffff');
       } else {
-        root.setProperty('--card-bg', 'rgba(38, 46, 62, 0.94)');
+        root.setProperty('--card-bg', 'rgba(30, 41, 59, 0.94)');
         root.setProperty('--card-sub', 'rgba(255, 255, 255, 0.055)');
-        root.setProperty('--card-border', 'rgba(255, 255, 255, 0.11)');
-        root.setProperty('--header-bg', 'rgba(28, 34, 45, 0.93)');
-        root.setProperty('--input-bg', 'rgba(18, 24, 34, 0.78)');
-        root.setProperty('--hover-bg', 'rgba(255, 255, 255, 0.06)');
+        root.setProperty('--card-border', 'rgba(255, 255, 255, 0.12)');
+        root.setProperty('--header-bg', 'rgba(15, 23, 42, 0.92)');
+        root.setProperty('--input-bg', 'rgba(15, 23, 42, 0.8)');
+        root.setProperty('--hover-bg', 'rgba(255, 255, 255, 0.07)');
         root.setProperty('--text-main', '#f8fafc');
         root.setProperty('--text-sub', '#cbd5e1');
         root.setProperty('--text-muted', '#94a3b8');
         root.setProperty('--good-color', '#34d399');
         root.setProperty('--good-bg', 'rgba(52, 211, 153, 0.14)');
-        root.setProperty('--good-border', 'rgba(52, 211, 153, 0.34)');
+        root.setProperty('--good-border', 'rgba(52, 211, 153, 0.35)');
         root.setProperty('--blue-color', '#60a5fa');
-        root.setProperty('--blue-bg', 'rgba(96, 165, 250, 0.15)');
-        root.setProperty('--blue-border', 'rgba(96, 165, 250, 0.34)');
+        root.setProperty('--blue-bg', 'rgba(96, 165, 250, 0.14)');
+        root.setProperty('--blue-border', 'rgba(96, 165, 250, 0.35)');
         root.setProperty('--warn-color', '#fbbf24');
         root.setProperty('--warn-bg', 'rgba(251, 191, 36, 0.15)');
-        root.setProperty('--warn-border', 'rgba(251, 191, 36, 0.34)');
+        root.setProperty('--warn-border', 'rgba(251, 191, 36, 0.35)');
         root.setProperty('--over-color', '#f87171');
         root.setProperty('--over-bg', 'rgba(248, 113, 113, 0.15)');
         root.setProperty('--over-border', 'rgba(248, 113, 113, 0.35)');
         root.setProperty('--accent', '#14b8a6');
-        root.setProperty('--accent-fg', '#042f2e');
+        root.setProperty('--accent-fg', '#020617');
       }
 
       const picker = document.getElementById('custom-theme-input');
       if (picker) picker.value = validHex;
       setElText('theme-hex-label', validHex.toUpperCase());
 
-      if (saveToState) {
+      if (save) {
         appState.settingsUpdatedAt = Date.now();
         saveStateAndTriggerSync(true);
         if (uiState.tab === 'settings') renderSettingsTab();
       }
     }
 
+    function showToast(msg, type = 'info') {
+      const box = document.getElementById('toast-container');
+      if (!box) return;
+      const div = document.createElement('div');
+      const st = type === 'success'
+        ? 'background-color: var(--good-bg); color: var(--good-color); border-color: var(--good-border);'
+        : type === 'error'
+        ? 'background-color: var(--over-bg); color: var(--over-color); border-color: var(--over-border);'
+        : 'background-color: var(--card-bg); color: var(--text-main); border-color: var(--card-border);';
+      div.className = 'pointer-events-auto px-4 py-2.5 rounded-2xl border shadow-lg text-xs font-extrabold backdrop-blur-md animate-slide-up text-center';
+      div.style.cssText = st;
+      div.textContent = msg;
+      box.appendChild(div);
+      setTimeout(() => {
+        div.style.opacity = '0';
+        div.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => div.remove(), 260);
+      }, 2800);
+    }
+
+    function openConfirmModal(title, msg, okLabel, isDanger, onConfirm) {
+      setElText('confirm-title', title);
+      setElText('confirm-msg', msg);
+      const okBtn = document.getElementById('confirm-ok-btn');
+      okBtn.textContent = okLabel || '実行する';
+      okBtn.style.cssText = isDanger
+        ? 'background-color: var(--over-color); color: #ffffff;'
+        : 'background-color: var(--accent); color: var(--accent-fg);';
+      confirmAction = onConfirm;
+      okBtn.onclick = () => {
+        const fn = confirmAction;
+        closeConfirmModal();
+        if (fn) fn();
+      };
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+      confirmAction = null;
+    }
+
+    function copyTextFallback(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast(successMsg || 'コピーしました！', 'success');
+      } catch (e) {
+        showToast('コピーに失敗しました。手動で選択してください', 'error');
+      }
+      document.body.removeChild(ta);
+    }
+
     // =========================================================================
-    // 10. マイプロフィール制御（👤 共生 / 👤 明恵 / 👥 共通）
+    // 9. マイプロフィール切替 ＆ 家族招待リンク・QRコード生成
     // =========================================================================
     function renderProfileHeader() {
       const icon = deviceConfig.userName === '共通' ? '👥' : '👤';
       setElText('header-profile-icon', icon);
-      setElText('header-profile-name', deviceConfig.userName);
-      const banner = document.getElementById('first-time-profile-banner');
-      if (banner) banner.classList.toggle('hidden', !!deviceConfig.profileConfirmed);
-    }
-
-    function quickSetDeviceUser(name) {
-      deviceConfig.userName = name;
-      deviceConfig.profileConfirmed = true;
-      saveDeviceConfig();
-      renderAll();
-      showToast(`マイプロフィールを「${name}」に設定しました`, 'success');
+      setElText('header-profile-name', deviceConfig.userName || '共生');
     }
 
     function openProfileModal() {
-      const box = document.getElementById('modal-profile-buttons');
-      const opts = [
+      const profiles = [
         { key: '共生', icon: '👤' },
         { key: '明恵', icon: '👤' },
         { key: '共通', icon: '👥' }
       ];
-      box.innerHTML = opts.map(o => {
-        const active = deviceConfig.userName === o.key;
-        return `
-          <button type="button" onclick="quickSetDeviceUser('${o.key}'); closeProfileModal();"
-                  class="tap-target py-3.5 px-2 rounded-2xl border text-xs sm:text-sm font-extrabold transition-all"
-                  style="${active
-                    ? 'background-color: var(--accent); color: var(--accent-fg); border-color: transparent;'
-                    : 'background-color: var(--card-sub); color: var(--text-main); border-color: var(--card-border);'}">
-            ${o.icon} ${o.key}
-          </button>
-        `;
-      }).join('');
+      const box = document.getElementById('profile-modal-buttons');
+      if (box) {
+        box.innerHTML = profiles.map(p => {
+          const active = deviceConfig.userName === p.key;
+          return `
+            <button type="button" onclick="quickSetDeviceUser('${p.key}'); closeProfileModal();"
+                    class="tap-target py-3 px-2 rounded-2xl border text-xs font-extrabold transition-all"
+                    style="${active
+                      ? 'background-color: var(--accent); color: var(--accent-fg); border-color: transparent;'
+                      : 'background-color: var(--card-sub); color: var(--text-main); border-color: var(--card-border);'}">
+              <div class="text-lg mb-0.5">${p.icon}</div>
+              <div>${p.key}</div>
+            </button>
+          `;
+        }).join('');
+      }
       document.getElementById('profile-modal').classList.remove('hidden');
     }
 
@@ -1904,14 +2013,167 @@
       document.getElementById('profile-modal').classList.add('hidden');
     }
 
-    function updateDevicePayerPref(pref) {
-      deviceConfig.payerPref = pref;
+    function quickSetDeviceUser(user) {
+      deviceConfig.userName = user;
+      deviceConfig.profileConfirmed = true;
+      saveDeviceConfig();
+      renderAll();
+      showToast(`マイプロフィールを「${user}」に設定しました`, 'success');
+    }
+
+    function updateDevicePayerPref(val) {
+      deviceConfig.payerPref = val;
       saveDeviceConfig();
       showToast('初期支払元ルールを保存しました', 'success');
     }
 
+    function buildInviteUrl() {
+      const base = location.origin && location.origin !== 'null'
+        ? (location.origin + location.pathname)
+        : location.href.split('?')[0].split('#')[0];
+      const params = new URLSearchParams();
+      if (deviceConfig.gasUrl) params.set('gas', deviceConfig.gasUrl);
+      if (deviceConfig.secretKey) params.set('key', deviceConfig.secretKey);
+      params.set('user', uiState.inviteTargetUser || '明恵');
+      return `${base}?${params.toString()}`;
+    }
+
+    function openInviteModal() {
+      const urlInp = document.getElementById('gas-url-input');
+      const keyInp = document.getElementById('gas-key-input');
+      if (urlInp && urlInp.value.trim()) {
+        deviceConfig.gasUrl = urlInp.value.trim();
+        deviceConfig.secretKey = keyInp ? keyInp.value.trim() : '';
+        saveDeviceConfig();
+      }
+      if (!deviceConfig.gasUrl) {
+        showToast('先にGAS ウェブアプリ URLを入力してください', 'error');
+        return;
+      }
+      uiState.inviteTargetUser = deviceConfig.userName === '共生' ? '明恵' : '共生';
+      renderInviteModalContent();
+      document.getElementById('invite-modal').classList.remove('hidden');
+    }
+
+    function closeInviteModal() {
+      document.getElementById('invite-modal').classList.add('hidden');
+    }
+
+    function setInviteTargetUser(u) {
+      uiState.inviteTargetUser = u;
+      renderInviteModalContent();
+    }
+
+    function renderInviteModalContent() {
+      const users = ['明恵', '共生', '共通'];
+      document.getElementById('invite-target-pills').innerHTML = users.map(u => {
+        const active = uiState.inviteTargetUser === u;
+        return `
+          <button type="button" onclick="setInviteTargetUser('${u}')"
+                  class="py-2 rounded-xl border text-xs font-extrabold transition-all"
+                  style="${active
+                    ? 'background-color: var(--accent); color: var(--accent-fg); border-color: transparent;'
+                    : 'background-color: var(--card-sub); color: var(--text-main); border-color: var(--card-border);'}">
+            ${u === '共通' ? '👥' : '👤'} ${u}
+          </button>
+        `;
+      }).join('');
+
+      const inviteUrl = buildInviteUrl();
+      document.getElementById('invite-url-readonly').value = inviteUrl;
+
+      const qrBox = document.getElementById('invite-qr-box');
+      qrBox.innerHTML = '';
+      if (typeof QRCode !== 'undefined') {
+        new QRCode(qrBox, {
+          text: inviteUrl,
+          width: 176,
+          height: 176,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff'
+        });
+      } else {
+        qrBox.innerHTML = `<p class="text-xs text-slate-500">下のボタンから招待リンクをコピーして送ってください</p>`;
+      }
+    }
+
+    function copyInviteUrl() {
+      copyTextFallback(document.getElementById('invite-url-readonly').value, '家族招待リンクをコピーしました！LINE等で送ってください');
+    }
+
+    async function shareInviteNative() {
+      const url = document.getElementById('invite-url-readonly').value;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: '家計2026 — 家族共有招待リンク',
+            text: 'タップして開くと家計簿アプリの同期設定が自動完了します！',
+            url
+          });
+          return;
+        } catch (e) {}
+      }
+      copyInviteUrl();
+    }
+
+    function checkInviteParamsOnBoot() {
+      try {
+        const params = new URLSearchParams(location.search);
+        const gas = params.get('gas');
+        if (!gas) return false;
+
+        deviceConfig.gasUrl = gas.trim();
+        deviceConfig.secretKey = (params.get('key') || '').trim();
+        const invitedUser = params.get('user');
+        if (invitedUser && ['共生', '明恵', '共通'].includes(invitedUser)) {
+          deviceConfig.userName = invitedUser;
+        }
+        deviceConfig.profileConfirmed = true;
+        saveDeviceConfig();
+
+        try {
+          window.history.replaceState({}, document.title, location.pathname);
+        } catch (e) {}
+
+        renderWelcomeInviteModal();
+        document.getElementById('welcome-invite-modal').classList.remove('hidden');
+        smartSyncWithCloud(false);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function renderWelcomeInviteModal() {
+      const users = ['明恵', '共生', '共通'];
+      document.getElementById('welcome-user-buttons').innerHTML = users.map(u => {
+        const active = deviceConfig.userName === u;
+        return `
+          <button type="button" onclick="quickSetDeviceUser('${u}'); renderWelcomeInviteModal();"
+                  class="py-2.5 rounded-xl border text-xs font-extrabold transition-all"
+                  style="${active
+                    ? 'background-color: var(--accent); color: var(--accent-fg); border-color: transparent;'
+                    : 'background-color: var(--card-sub); color: var(--text-main); border-color: var(--card-border);'}">
+            ${u === '共通' ? '👥' : '👤'} ${u}
+          </button>
+        `;
+      }).join('');
+
+      const isAndroid = /android/i.test(navigator.userAgent);
+      document.getElementById('welcome-os-guide-box').innerHTML = isAndroid
+        ? `<p class="font-extrabold t-text">🤖 Android ホーム画面への追加手順</p>
+           <p class="t-subtxt">Chrome右上の <strong>[⋮]</strong> ＞ <strong>「ホーム画面に追加」</strong> ＞ <strong>「ショートカットを作成」</strong> を選ぶと専用アイコンでいつでも開けます。</p>`
+        : `<p class="font-extrabold t-text">🍎 iPhone ホーム画面への追加手順</p>
+           <p class="t-subtxt">ChromeまたはSafariの <strong>共有ボタン [↑]</strong> ＞ <strong>「ホーム画面に追加」</strong> を選ぶと全画面アプリとして使えます。</p>`;
+    }
+
+    function finishWelcomeSetup() {
+      document.getElementById('welcome-invite-modal').classList.add('hidden');
+      renderAll();
+    }
+
     // =========================================================================
-    // 11. 月次集計エンジン（14項目・構成比%・2段サマリー・立替精算）
+    // 11. 月次集計エンジン（14項目・毎月固定内訳・2段サマリー・立替精算）
     // =========================================================================
     function computeMonthlyData(monthStr) {
       const monthTx  = appState.transactions.filter(t => (t.date || '').startsWith(monthStr));
@@ -1930,7 +2192,6 @@
         const remain = budget - actual;
         const ratio  = budget > 0 ? (actual / budget) * 100 : (actual > 0 ? 100 : 0);
 
-        // 初期404,000円時はスプレッドシート記載の構成比(refShare)を優先表示、予算変更時は実数再計算
         const share = (totalBudget === 404000 && cat.refShare !== undefined)
           ? Number(cat.refShare)
           : (totalBudget > 0 ? (budget / totalBudget) * 100 : 0);
@@ -1940,6 +2201,9 @@
           const p = byPayer[t.payer] !== undefined ? t.payer : '共通';
           byPayer[p] += Number(t.amount || 0);
         });
+
+        const validRecurring = (cat.recurringItems || []).filter(r => String(r.name || '').trim() || Number(r.amount || 0) !== 0);
+        const recurringBudgetSum = validRecurring.reduce((s, r) => s + Number(r.amount || 0), 0);
 
         const isFixedOrSaving = !!(cat.isFixed || cat.isSaving || cat.type === 'fixed' || cat.type === 'saving');
         let status = 'good';
@@ -1971,6 +2235,8 @@
           ratio,
           share,
           byPayer,
+          validRecurring,
+          recurringBudgetSum,
           isFixedOrSaving,
           status,
           badgeText
@@ -1992,7 +2258,10 @@
       const fixedRows   = catRows.filter(r => r.isFixedOrSaving);
       const fixedBudget = fixedRows.reduce((s, r) => s + r.budget, 0);
       const fixedActual = fixedRows.reduce((s, r) => s + r.actual, 0);
-      const hasUnrecordedFixed = fixedRows.some(r => Number(r.autoFixed) > 0 && r.actual === 0);
+
+      // 毎月固定支出（recurringItems）の未反映リスト
+      const recurringStatusList = getMonthlyRecurringStatusList(monthStr);
+      const unappliedRecurring  = recurringStatusList.filter(x => x.needsApply);
 
       // 立替精算集計（小遣い以外の項目で共生・明恵が支払った額）
       let reimburseKyosei = 0;
@@ -2019,7 +2288,9 @@
         ctrlRatio,
         fixedBudget,
         fixedActual,
-        hasUnrecordedFixed,
+        recurringStatusList,
+        unappliedRecurring,
+        hasUnrecordedFixed: unappliedRecurring.length > 0,
         reimburseKyosei,
         reimburseAkie,
         catRows
@@ -2058,6 +2329,24 @@
     // =========================================================================
     // 13. タブ1描画：📅 カレンダー（収支サマリー＋お小遣いメーター＋中央カレンダー）
     // =========================================================================
+    function updateUnappliedRecurringBanner(d) {
+      const unrecBanner = document.getElementById('unrecorded-fixed-banner');
+      if (!unrecBanner) return;
+
+      if (uiState.tab === 'settings' || uiState.tab === 'analytics' || d.unappliedRecurring.length === 0) {
+        unrecBanner.classList.add('hidden');
+        return;
+      }
+
+      const cnt = d.unappliedRecurring.length;
+      const sum = d.unappliedRecurring.reduce((s, x) => s + Number(x.amount || 0), 0);
+      const previewNames = d.unappliedRecurring.slice(0, 3).map(x => x.name).join('・') + (cnt > 3 ? ' ほか' : '');
+
+      setElText('unrecorded-fixed-title', `📌 ${getActiveYmLabel()}に未反映の「毎月固定支出」が ${cnt}件（計 ${formatYen(sum)}）あります`);
+      setElText('unrecorded-fixed-sub', `内訳：${previewNames}（1日付で二重計上なく反映できます）`);
+      unrecBanner.classList.remove('hidden');
+    }
+
     function setCalendarDisplayMode(mode) {
       uiState.calMode = mode;
       renderCalendarTab();
@@ -2075,10 +2364,13 @@
       const mm = uiState.currentMonth;
       const catMap = Object.fromEntries(appState.categories.map(c => [c.id, c]));
 
-      // 未計上固定費バナーの表示判定（設定タブ以外）
-      const unrecBanner = document.getElementById('unrecorded-fixed-banner');
-      if (unrecBanner) {
-        unrecBanner.classList.toggle('hidden', uiState.tab === 'settings' || d.fixedActual > 0);
+      updateUnappliedRecurringBanner(d);
+
+      const recBtn = document.getElementById('cal-recurring-btn');
+      if (recBtn) {
+        recBtn.textContent = d.unappliedRecurring.length > 0
+          ? `📌 毎月固定支出を反映 (未反映${d.unappliedRecurring.length}件)`
+          : `📌 毎月固定支出の確認・反映`;
       }
 
       // 1. サマリーカード更新
@@ -2116,32 +2408,37 @@
       }
 
       setElText('cal-kpi-income', formatYen(d.totalIncome));
-      const surpEl = document.getElementById('cal-kpi-surplus');
-      if (surpEl) {
-        if (d.totalIncome > 0) {
-          surpEl.textContent = `収支黒字: ${formatYen(d.surplus, true)}`;
-          surpEl.className = `text-[10px] font-extrabold mt-1 ${d.surplus >= 0 ? 't-good' : 't-over'}`;
-        } else {
-          surpEl.textContent = 'タップして今月の収入を設定';
-          surpEl.className = 'text-[10px] font-bold t-blue mt-1';
-        }
+      const surEl = document.getElementById('cal-kpi-surplus');
+      if (surEl) {
+        surEl.textContent = d.totalIncome > 0
+          ? `収支${d.surplus >= 0 ? '黒字' : '赤字'}: ${formatYen(d.surplus, true)}`
+          : 'タップして給与・収入を登録';
+        surEl.className = `text-[10px] font-extrabold mt-1 ${d.surplus >= 0 ? 't-good' : 't-over'}`;
       }
 
-      // 2. 夫婦お小遣いメーター
-      const alRow = d.catRows.find(r => r.id === 'allowance') || { actual: 0, budget: 50000, byPayer: { '共生': 0, '明恵': 0 } };
-      const splitK = Number(appState.settings?.allowanceSplit?.['共生'] ?? 25000);
-      const splitA = Number(appState.settings?.allowanceSplit?.['明恵'] ?? 25000);
+      // 2. 夫婦お小遣いメーター（毎月固定のお小遣い支出内訳＆残り自由枠も可視化）
+      const alRow = d.catRows.find(r => r.id === 'allowance') || { actual: 0, budget: 50000, items: [], validRecurring: [], byPayer: { '共生': 0, '明恵': 0 } };
+      const splitK = Number(appState.settings?.allowanceSplit?.['共生'] ?? 30000);
+      const splitA = Number(appState.settings?.allowanceSplit?.['明恵'] ?? 20000);
       setElText(
         'pocket-total-badge',
         `夫婦計 ${formatYen(alRow.actual)} / ${formatYen(alRow.budget)} (${alRow.budget > 0 ? ((alRow.actual / alRow.budget) * 100).toFixed(1) : 0}%)`
       );
 
+      // お小遣い明細のうち毎月固定分を集計
+      const calcPocketFixedUsed = (person) => {
+        return (alRow.items || [])
+          .filter(it => it.payer === person && (it.isRecurring || it.recurringId || String(it.id || '').startsWith('rec_')))
+          .reduce((s, it) => s + Number(it.amount || 0), 0);
+      };
+
       const coupleList = [
-        { key: '共生', icon: '👤', used: alRow.byPayer['共生'] || 0, budget: splitK },
-        { key: '明恵', icon: '👤', used: alRow.byPayer['明恵'] || 0, budget: splitA }
+        { key: '共生', icon: '👤', used: alRow.byPayer['共生'] || 0, fixedUsed: calcPocketFixedUsed('共生'), budget: splitK },
+        { key: '明恵', icon: '👤', used: alRow.byPayer['明恵'] || 0, fixedUsed: calcPocketFixedUsed('明恵'), budget: splitA }
       ];
       document.getElementById('pocket-couple-grid').innerHTML = coupleList.map(p => {
         const rem = p.budget - p.used;
+        const freeUsed = p.used - p.fixedUsed;
         const pct = p.budget > 0 ? (p.used / p.budget) * 100 : 0;
         const col = statusStyle(pct > 100 ? 'over' : pct > 85 ? 'warn' : 'good');
         const isMe = deviceConfig.userName === p.key;
@@ -2155,10 +2452,14 @@
             </div>
             <div class="flex items-baseline justify-between gap-2">
               <span class="text-base sm:text-lg font-extrabold t-text">${formatYen(p.used)} <span class="text-[11px] font-semibold t-muted">/ ${formatYen(p.budget)}</span></span>
-              <span class="text-xs font-extrabold ${rem >= 0 ? 't-good' : 't-over'}">${rem >= 0 ? `残り ${formatYen(rem)}` : `▲ ${formatYen(Math.abs(rem))} 超過`}</span>
+              <span class="text-xs font-extrabold ${rem >= 0 ? 't-good' : 't-over'}">${rem >= 0 ? `あと自由に ${formatYen(rem)}` : `▲ ${formatYen(Math.abs(rem))} 超過`}</span>
             </div>
             <div class="w-full h-2 rounded-full t-card overflow-hidden border t-border">
               <div class="h-full rounded-full transition-all duration-300" style="width: ${Math.min(100, Math.max(0, pct))}%; background-color: ${col.bar};"></div>
+            </div>
+            <div class="flex items-center justify-between text-[10px] font-bold t-muted">
+              <span>📌 毎月固定: ${formatYen(p.fixedUsed)}</span>
+              <span>🛒 日常遣い: ${formatYen(freeUsed)}</span>
             </div>
           </div>
         `;
@@ -2299,6 +2600,7 @@
                     <div class="flex items-center gap-1.5 flex-wrap">
                       <span class="font-extrabold t-text">${escapeHtml(cat.name)}</span>
                       <span class="px-1.5 py-0.5 rounded text-[10px] font-bold t-sub border">${escapeHtml(it.payer)}</span>
+                      ${(it.isRecurring || it.recurringId || String(it.id || '').startsWith('rec_')) ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold border" style="background-color: var(--blue-bg); color: var(--blue-color); border-color: var(--blue-border);">📌毎月固定</span>` : ''}
                       ${it.createdBy ? `<span class="text-[10px] t-muted">✍️${escapeHtml(it.createdBy)}</span>` : ''}
                     </div>
                     ${it.memo ? `<p class="text-[11px] t-subtxt truncate">${escapeHtml(it.memo)}</p>` : ''}
@@ -2312,12 +2614,14 @@
 
     function renderItemizedReceiptRow(it, fallbackName) {
       const creatorBadge = it.createdBy ? `✍️${escapeHtml(it.createdBy)}` : '';
+      const isRec = !!(it.isRecurring || it.recurringId || String(it.id || '').startsWith('rec_'));
       return `
         <div class="flex items-center justify-between gap-2 py-2 px-2.5 rounded-xl t-card border text-xs">
           <div class="flex items-center gap-1.5 min-w-0 flex-wrap">
             <span class="font-mono text-[11px] t-muted">${(it.date || '').slice(5)}</span>
             <span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold t-sub border">${escapeHtml(it.payer)}</span>
             <span class="font-semibold t-text truncate">${escapeHtml(it.memo || fallbackName)}</span>
+            ${isRec ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-extrabold border" style="background-color: var(--blue-bg); color: var(--blue-color); border-color: var(--blue-border);">📌毎月固定</span>` : ''}
             ${creatorBadge ? `<span class="text-[10px] px-1.5 py-0.5 rounded t-sub t-muted">${creatorBadge}</span>` : ''}
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
@@ -2330,7 +2634,7 @@
     }
 
     // =========================================================================
-    // 14. タブ2描画：📊 予算・項目表（14項目＋アコーディオン展開＋2段サマリー）
+    // 14. タブ2描画：📊 予算・項目表（14項目＋毎月固定サマリー＋アコーディオン展開）
     // =========================================================================
     function setBudgetFilter(f) { uiState.budgetFilter = f; renderBudgetTab(); }
     function setBudgetSort(s)   { uiState.budgetSort = s; renderBudgetTab(); }
@@ -2341,14 +2645,18 @@
       renderBudgetTab();
     }
 
+    function formatCategoryRecurringSummary(r) {
+      if (!r.validRecurring || r.validRecurring.length === 0) return '';
+      return '📌 毎月固定: ' + r.validRecurring
+        .map(x => `${x.name || '固定費'} ${formatYen(x.amount)}${x.payer !== '共通' ? `(${x.payer})` : ''}`)
+        .join(' / ');
+    }
+
     function renderBudgetTab() {
       const ym = getActiveYm();
       const d = computeMonthlyData(ym);
 
-      const unrecBanner = document.getElementById('unrecorded-fixed-banner');
-      if (unrecBanner) {
-        unrecBanner.classList.toggle('hidden', d.fixedActual > 0);
-      }
+      updateUnappliedRecurringBanner(d);
 
       const overCnt = d.catRows.filter(r => r.status === 'over').length;
       const ctrlCnt = d.catRows.filter(r => !r.isFixedOrSaving).length;
@@ -2403,6 +2711,8 @@
           ? `<span class="font-extrabold t-over">▲ ${formatYen(Math.abs(r.remain))} 超過</span>`
           : `<span class="font-bold t-blue">±¥0 予定通り</span>`;
 
+        const recSummaryText = formatCategoryRecurringSummary(r);
+
         const detailRow = expanded ? `
           <tr class="t-sub">
             <td colspan="6" class="px-5 py-3">
@@ -2430,7 +2740,7 @@
                     <span class="text-[10px] font-bold px-1.5 py-0.5 rounded border t-sub t-subtxt">${tMeta.short}</span>
                     <span class="text-[10px] font-bold t-muted">(${r.items.length}件 ${expanded ? '▴' : '▾'})</span>
                   </div>
-                  <p class="text-[11px] t-muted truncate max-w-xs mt-0.5">${escapeHtml(r.note || '')}</p>
+                  ${recSummaryText ? `<p class="text-[11px] t-blue font-semibold truncate max-w-sm mt-0.5">${escapeHtml(recSummaryText)}</p>` : ''}
                 </div>
               </div>
             </td>
@@ -2497,6 +2807,7 @@
         const expanded = uiState.expandedCats.has(r.id);
         const remLabel = r.remain > 0 ? `残り ${formatYen(r.remain)}` : r.remain < 0 ? `▲ ${formatYen(Math.abs(r.remain))} 超過` : `±¥0 予定通り`;
         const remColor = r.remain > 0 ? 't-good' : r.remain < 0 ? 't-over' : 't-blue';
+        const recSummaryText = formatCategoryRecurringSummary(r);
 
         return `
           <div class="p-3.5 space-y-2" style="${(!r.isFixedOrSaving && r.status === 'over') ? 'background-color: var(--over-bg);' : ''}">
@@ -2506,6 +2817,7 @@
                 <div class="min-w-0">
                   <div class="font-extrabold text-xs sm:text-sm t-text truncate">${escapeHtml(r.name)}</div>
                   <div class="text-[10px] t-muted">予算 ${formatYen(r.budget)} (${r.share.toFixed(1)}%) ・ ${r.items.length}件 ${expanded ? '▴' : '▾'}</div>
+                  ${recSummaryText ? `<div class="text-[10px] font-bold t-blue truncate mt-0.5">${escapeHtml(recSummaryText)}</div>` : ''}
                 </div>
               </div>
               <button type="button" onclick="event.stopPropagation(); openEntryModal('expense', null, null, '${r.id}')"
@@ -2553,56 +2865,59 @@
     }
 
     // =========================================================================
-    // 15. タブ3描画：📈 分担・立替精算（精算カード＋クロス表＋ドーナツ＆横棒）
+    // 15. タブ3描画：📈 分担・立替精算（精算カード＋クロス集計＋ドーナツ＆棒グラフ）
     // =========================================================================
     function renderAnalyticsTab() {
+      const unrecBanner = document.getElementById('unrecorded-fixed-banner');
+      if (unrecBanner) unrecBanner.classList.add('hidden');
+
       const ym = getActiveYm();
       const d = computeMonthlyData(ym);
 
-      const unrecBanner = document.getElementById('unrecorded-fixed-banner');
-      if (unrecBanner) unrecBanner.classList.toggle('hidden', true);
-
-      let sumCommon = 0, sumKyosei = 0, sumAkie = 0;
-      d.catRows.forEach(r => {
-        sumCommon += r.byPayer['共通'] || 0;
-        sumKyosei += r.byPayer['共生'] || 0;
-        sumAkie   += r.byPayer['明恵'] || 0;
-      });
-
+      // 1. 立替精算サマリー
       setElText(
         'settlement-banner-summary',
         `共通口座から 共生へ ${formatYen(d.reimburseKyosei)}、明恵へ ${formatYen(d.reimburseAkie)} 精算`
       );
 
+      const diffKA = d.reimburseKyosei - d.reimburseAkie;
+      const directMsg = diffKA > 0
+        ? `夫婦間で直接相殺する場合：明恵 → 共生 へ ${formatYen(Math.round(diffKA / 2))}（折半基準）`
+        : diffKA < 0
+        ? `夫婦間で直接相殺する場合：共生 → 明恵 へ ${formatYen(Math.round(Math.abs(diffKA) / 2))}（折半基準）`
+        : `立替差額なし（±¥0）`;
+
       document.getElementById('settlement-simulator-cards').innerHTML = `
-        <div class="t-sub border rounded-2xl p-3.5 space-y-1">
-          <span class="text-[11px] font-bold t-blue">👤 共通口座 → 共生へ精算</span>
-          <div class="text-xl sm:text-2xl font-extrabold t-blue">${formatYen(d.reimburseKyosei)}</div>
-          <p class="text-[10px] t-muted">家計立替分（小遣い ${formatYen(sumKyosei - d.reimburseKyosei)} は除外）</p>
+        <div class="t-sub border rounded-2xl p-3 space-y-1">
+          <span class="text-[11px] font-bold t-subtxt">👤 共生の家計費立替分</span>
+          <div class="text-lg font-extrabold t-blue">${formatYen(d.reimburseKyosei)}</div>
+          <span class="text-[10px] t-muted">共通口座から共生へ返金</span>
         </div>
-        <div class="t-sub border rounded-2xl p-3.5 space-y-1">
-          <span class="text-[11px] font-bold t-warn">👤 共通口座 → 明恵へ精算</span>
-          <div class="text-xl sm:text-2xl font-extrabold t-warn">${formatYen(d.reimburseAkie)}</div>
-          <p class="text-[10px] t-muted">家計立替分（小遣い ${formatYen(sumAkie - d.reimburseAkie)} は除外）</p>
+        <div class="t-sub border rounded-2xl p-3 space-y-1">
+          <span class="text-[11px] font-bold t-subtxt">👤 明恵の家計費立替分</span>
+          <div class="text-lg font-extrabold t-blue">${formatYen(d.reimburseAkie)}</div>
+          <span class="text-[10px] t-muted">共通口座から明恵へ返金</span>
         </div>
-        <div class="t-sub border rounded-2xl p-3.5 space-y-1">
-          <span class="text-[11px] font-bold t-subtxt">👥 共通口座 直接支払い計</span>
-          <div class="text-xl sm:text-2xl font-extrabold t-text">${formatYen(sumCommon)}</div>
-          <p class="text-[10px] t-muted">精算後の家計費合計: ${formatYen(sumCommon + d.reimburseKyosei + d.reimburseAkie)}</p>
+        <div class="t-sub border rounded-2xl p-3 space-y-1">
+          <span class="text-[11px] font-bold t-subtxt">⚖️ 立替合計・バランス</span>
+          <div class="text-lg font-extrabold t-text">${formatYen(d.reimburseKyosei + d.reimburseAkie)}</div>
+          <span class="text-[10px] t-subtxt block">${directMsg}</span>
         </div>
       `;
 
-      // クロス集計表
+      // 2. クロス集計表
+      let sumC = 0, sumK = 0, sumA = 0;
       document.getElementById('cross-table-tbody').innerHTML = d.catRows.map(r => {
         const vc = r.byPayer['共通'] || 0;
         const vk = r.byPayer['共生'] || 0;
         const va = r.byPayer['明恵'] || 0;
+        sumC += vc; sumK += vk; sumA += va;
         return `
           <tr class="t-hover">
-            <td class="py-2.5 px-4 font-bold t-text">${r.icon} ${escapeHtml(r.name)}</td>
+            <td class="py-2.5 px-4 font-extrabold t-text">${r.icon} ${escapeHtml(r.name)}</td>
             <td class="py-2.5 px-2 text-right ${vc ? 'font-bold t-text' : 't-muted'}">${vc ? formatYen(vc) : '-'}</td>
-            <td class="py-2.5 px-2 text-right ${vk ? 'font-extrabold t-blue' : 't-muted'}">${vk ? formatYen(vk) : '-'}</td>
-            <td class="py-2.5 px-2 text-right ${va ? 'font-extrabold t-warn' : 't-muted'}">${va ? formatYen(va) : '-'}</td>
+            <td class="py-2.5 px-2 text-right ${vk ? 'font-bold t-blue' : 't-muted'}">${vk ? formatYen(vk) : '-'}</td>
+            <td class="py-2.5 px-2 text-right ${va ? 'font-bold t-good' : 't-muted'}">${va ? formatYen(va) : '-'}</td>
             <td class="py-2.5 px-4 text-right font-extrabold t-text">${formatYen(r.actual)}</td>
           </tr>
         `;
@@ -2610,85 +2925,73 @@
 
       document.getElementById('cross-table-tfoot').innerHTML = `
         <tr>
-          <td class="py-3 px-4 t-text">${getActiveYmLabel()} 支払元別 合計</td>
-          <td class="py-3 px-2 text-right t-text">${formatYen(sumCommon)}</td>
-          <td class="py-3 px-2 text-right t-blue">${formatYen(sumKyosei)}</td>
-          <td class="py-3 px-2 text-right t-warn">${formatYen(sumAkie)}</td>
+          <td class="py-3 px-4 t-text">支払元別 合計（${getActiveYmLabel()}）</td>
+          <td class="py-3 px-2 text-right t-text">${formatYen(sumC)}</td>
+          <td class="py-3 px-2 text-right t-blue">${formatYen(sumK)}</td>
+          <td class="py-3 px-2 text-right t-good">${formatYen(sumA)}</td>
           <td class="py-3 px-4 text-right text-sm t-text">${formatYen(d.totalSpend)}</td>
         </tr>
       `;
 
-      // ドーナツチャート
-      const positiveCats = [...d.catRows].filter(r => r.actual > 0).sort((a, b) => b.actual - a.actual);
-      if (positiveCats.length === 0) {
-        document.getElementById('analytics-donut-box').innerHTML = `<p class="text-xs t-muted py-8 text-center">${getActiveYmLabel()}の支出実績はまだありません</p>`;
+      // 3. SVGドーナツチャート
+      const activeCats = d.catRows.filter(r => r.actual > 0).sort((a, b) => b.actual - a.actual);
+      const donutBox = document.getElementById('analytics-donut-box');
+      if (activeCats.length === 0 || d.totalSpend <= 0) {
+        donutBox.innerHTML = `<p class="text-xs t-muted py-8 text-center">この月の支出実績がまだありません</p>`;
       } else {
-        const topCats = positiveCats.slice(0, 6);
-        const restSum = positiveCats.slice(6).reduce((s, r) => s + r.actual, 0);
-        const segments = topCats.map((r, i) => ({
-          label: `${r.icon} ${r.name}`,
-          val: r.actual,
-          color: DONUT_PALETTE[i % DONUT_PALETTE.length]
-        }));
-        if (restSum > 0) segments.push({ label: '📦 その他項目計', val: restSum, color: '#94a3b8' });
-
         const radius = 54;
         const circum = 2 * Math.PI * radius;
         let offset = 0;
-        const totalPos = Math.max(1, segments.reduce((s, x) => s + x.val, 0));
-        const arcs = segments.map(seg => {
-          const dash = (seg.val / totalPos) * circum;
-          const c = `<circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="${seg.color}" stroke-width="20"
-                             stroke-dasharray="${dash.toFixed(2)} ${circum.toFixed(2)}" stroke-dashoffset="${(-offset).toFixed(2)}" />`;
+        const circles = activeCats.map((r, i) => {
+          const pct = r.actual / d.totalSpend;
+          const dash = pct * circum;
+          const seg = `<circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="${CHART_COLORS[i % CHART_COLORS.length]}" stroke-width="20" stroke-dasharray="${dash} ${circum - dash}" stroke-dashoffset="${-offset}" />`;
           offset += dash;
-          return c;
+          return seg;
         }).join('');
 
-        document.getElementById('analytics-donut-box').innerHTML = `
+        donutBox.innerHTML = `
           <div class="flex flex-col items-center">
-            <div class="relative w-40 h-40">
-              <svg viewBox="0 0 140 140" class="w-full h-full -rotate-90">
-                <circle cx="70" cy="70" r="${radius}" fill="transparent" stroke="rgba(148,163,184,0.2)" stroke-width="20" />
-                ${arcs}
-              </svg>
-              <div class="absolute inset-0 flex flex-col items-center justify-center text-center px-2">
-                <span class="text-[10px] font-bold t-subtxt">${uiState.currentMonth}月合計</span>
-                <span class="text-sm font-extrabold t-text">${formatYen(d.totalSpend)}</span>
-              </div>
+            <svg viewBox="0 0 140 140" class="w-40 h-40 -rotate-90">
+              ${circles}
+            </svg>
+            <div class="text-center -mt-24 mb-10 pointer-events-none">
+              <span class="text-[10px] font-bold t-muted block">支出合計</span>
+              <span class="text-sm font-extrabold t-text">${formatYen(d.totalSpend)}</span>
             </div>
           </div>
-          <div class="space-y-1.5 text-xs">
-            ${segments.map(seg => `
-              <div class="flex items-center justify-between gap-2">
-                <span class="flex items-center gap-1.5 font-bold t-text truncate">
-                  <span class="w-2.5 h-2.5 rounded-sm shrink-0" style="background-color: ${seg.color};"></span>
-                  <span class="truncate">${escapeHtml(seg.label)}</span>
-                </span>
-                <span class="font-extrabold shrink-0">${((seg.val / totalPos) * 100).toFixed(1)}% (${formatShortYen(seg.val)})</span>
-              </div>
-            `).join('')}
+          <div class="space-y-1.5 pt-2">
+            ${activeCats.slice(0, 7).map((r, i) => {
+              const pct = ((r.actual / d.totalSpend) * 100).toFixed(1);
+              return `
+                <div class="flex items-center justify-between text-xs">
+                  <div class="flex items-center gap-2 min-w-0">
+                    <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color: ${CHART_COLORS[i % CHART_COLORS.length]};"></span>
+                    <span class="font-bold t-text truncate">${r.icon} ${escapeHtml(r.name)}</span>
+                  </div>
+                  <span class="font-extrabold t-text shrink-0">${formatYen(r.actual)} <span class="text-[10px] t-muted">(${pct}%)</span></span>
+                </div>
+              `;
+            }).join('')}
           </div>
         `;
       }
 
-      // 横棒グラフ
-      const maxBar = Math.max(...d.catRows.map(r => Math.max(r.budget, r.actual)), 1);
+      // 4. 予算 vs 実績 横棒グラフ
+      const maxVal = Math.max(...d.catRows.map(r => Math.max(r.budget, r.actual)), 1);
       document.getElementById('analytics-bars-box').innerHTML = d.catRows.map(r => {
+        const bPct = Math.min(100, (r.budget / maxVal) * 100);
+        const aPct = Math.min(100, (Math.max(0, r.actual) / maxVal) * 100);
         const col = statusStyle(r.status);
-        const bw = (r.budget / maxBar) * 100;
-        const aw = (Math.max(0, r.actual) / maxBar) * 100;
         return `
           <div class="space-y-1">
-            <div class="flex items-center justify-between text-xs gap-2">
-              <span class="font-bold t-text truncate">${r.icon} ${escapeHtml(r.name)}</span>
-              <span class="shrink-0 font-bold">
-                <span class="font-extrabold" style="color: ${col.text};">${formatYen(r.actual)}</span>
-                <span class="text-[10px] t-muted"> / ${formatYen(r.budget)} (${r.ratio.toFixed(0)}%)</span>
-              </span>
+            <div class="flex items-center justify-between text-[11px]">
+              <span class="font-extrabold t-text truncate">${r.icon} ${escapeHtml(r.name)}</span>
+              <span class="font-bold t-subtxt shrink-0">${formatYen(r.actual)} / <span class="t-muted">${formatYen(r.budget)}</span></span>
             </div>
-            <div class="relative h-4 rounded-lg t-sub overflow-hidden border t-border">
-              <div class="absolute inset-y-0 left-0 border-r-2 border-dashed border-slate-400/80 bg-slate-400/10" style="width: ${bw.toFixed(1)}%;"></div>
-              <div class="absolute inset-y-0.5 left-0 rounded-r transition-all duration-300" style="width: ${aw.toFixed(1)}%; background-color: ${col.bar};"></div>
+            <div class="relative h-3 rounded-full t-sub overflow-hidden border t-border">
+              <div class="absolute inset-y-0 left-0 border-r-2 border-dashed border-slate-400/70" style="width: ${bPct}%;"></div>
+              <div class="h-full rounded-full transition-all duration-300" style="width: ${aPct}%; background-color: ${col.bar};"></div>
             </div>
           </div>
         `;
@@ -2696,95 +2999,7 @@
     }
 
     // =========================================================================
-    // 16. 月別収入編集モーダル（対象月完全連動）
-    // =========================================================================
-    function openIncomeModal() {
-      syncAllMonthHeadings();
-      const ym = getActiveYm();
-      const monthIncs = appState.incomes.filter(i => (i.date || '').startsWith(ym));
-
-      const kSum = monthIncs.filter(i => i.earner === '共生').reduce((s, i) => s + Number(i.amount || 0), 0);
-      const aSum = monthIncs.filter(i => i.earner === '明恵').reduce((s, i) => s + Number(i.amount || 0), 0);
-
-      document.getElementById('quick-inc-kyosei').value = kSum > 0 ? kSum : '';
-      document.getElementById('quick-inc-akie').value   = aSum > 0 ? aSum : '';
-
-      setElText('income-modal-list-label', `${getActiveYmLabel()}の登録済み収入明細（${monthIncs.length}件）`);
-      const listEl = document.getElementById('income-modal-items');
-      if (monthIncs.length === 0) {
-        listEl.innerHTML = `<p class="text-xs t-muted py-2">まだ収入明細がありません</p>`;
-      } else {
-        listEl.innerHTML = monthIncs.map(inc => `
-          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl t-sub border text-xs">
-            <div class="flex items-center gap-2 min-w-0">
-              <span class="px-2 py-0.5 rounded font-extrabold t-card border">${escapeHtml(inc.earner)}</span>
-              <span class="truncate font-semibold t-text">${escapeHtml(inc.memo || '手取り収入')}</span>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <span class="font-extrabold t-good">${formatYen(inc.amount)}</span>
-              <button type="button" onclick="closeIncomeModal(); openEntryModal('income', '${inc.id}');" class="px-2 py-1 rounded t-card border text-[11px] font-bold">編集</button>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      document.getElementById('income-modal').classList.remove('hidden');
-    }
-
-    function closeIncomeModal() {
-      document.getElementById('income-modal').classList.add('hidden');
-    }
-
-    function saveQuickMonthlyIncome() {
-      const ym = getActiveYm();
-      const kVal = Math.max(0, Math.round(Number(document.getElementById('quick-inc-kyosei').value) || 0));
-      const aVal = Math.max(0, Math.round(Number(document.getElementById('quick-inc-akie').value) || 0));
-      const nowTs = Date.now();
-
-      // 対象月の既存の共生・明恵の基本給与レコードを更新（その他臨時収入は維持）
-      const existingK = appState.incomes.filter(i => (i.date || '').startsWith(ym) && i.earner === '共生');
-      const existingA = appState.incomes.filter(i => (i.date || '').startsWith(ym) && i.earner === '明恵');
-
-      existingK.forEach(i => { appState.deletedIds[i.id] = nowTs; });
-      existingA.forEach(i => { appState.deletedIds[i.id] = nowTs; });
-      appState.incomes = appState.incomes.filter(i => !((i.date || '').startsWith(ym) && (i.earner === '共生' || i.earner === '明恵')));
-
-      if (kVal > 0) {
-        const idK = `inc_${ym.replace('-', '')}_kyosei`;
-        delete appState.deletedIds[idK];
-        appState.incomes.push({
-          id: idK,
-          date: `${ym}-25`,
-          earner: '共生',
-          amount: kVal,
-          memo: `${uiState.currentMonth}月 手取り給与`,
-          createdBy: deviceConfig.userName,
-          updatedAt: nowTs
-        });
-      }
-
-      if (aVal > 0) {
-        const idA = `inc_${ym.replace('-', '')}_akie`;
-        delete appState.deletedIds[idA];
-        appState.incomes.push({
-          id: idA,
-          date: `${ym}-25`,
-          earner: '明恵',
-          amount: aVal,
-          memo: `${uiState.currentMonth}月 手取り給与`,
-          createdBy: deviceConfig.userName,
-          updatedAt: nowTs
-        });
-      }
-
-      saveStateAndTriggerSync(true);
-      closeIncomeModal();
-      renderAll();
-      showToast(`${getActiveYmLabel()}の収入を保存しました`, 'success');
-    }
-
-    // =========================================================================
-    // 17. タブ4描画：⚙️ 家族共有・設定（招待QR・予算編集・Code.gs全文）
+    // 17. タブ4描画：⚙️ 家族共有・設定（全14項目 毎月固定支出内訳カスタマイズ）
     // =========================================================================
     function setGuideOsTab(os) {
       uiState.guideOs = os;
@@ -2802,15 +3017,22 @@
 
       document.getElementById('install-guide-content').innerHTML = isIos
         ? `<ol class="list-decimal list-inside space-y-1.5 font-medium t-text">
-             <li><strong>Safari</strong> でこのページ（または招待リンク）を開きます。</li>
-             <li>画面下の <strong>共有ボタン [↑]</strong> をタップします。</li>
-             <li><strong>「ホーム画面に追加」</strong> ＞ 右上の <strong>「追加」</strong> をタップするとアプリ化完了です！</li>
+             <li>iPhoneの <strong>Chrome（またはSafari）</strong> でこのページ（または招待リンク）を開きます。</li>
+             <li>アドレスバー横（または画面下）の <strong>共有ボタン [↑]</strong> をタップします。</li>
+             <li><strong>「ホーム画面に追加」</strong> ＞ 右上の <strong>「追加」</strong> をタップすると専用アイコンで全画面アプリ化されます！</li>
            </ol>`
         : `<ol class="list-decimal list-inside space-y-1.5 font-medium t-text">
-             <li><strong>Chrome</strong> でこのページ（または招待リンク）を開きます。</li>
-             <li>右上の <strong>メニュー [⋮]</strong> をタップします。</li>
-             <li><strong>「ホーム画面に追加」</strong>（または「アプリをインストール」）をタップすると全画面アプリとして使えます！</li>
+             <li>LINE内ではなく通常の <strong>Android Chrome</strong> でこのページを開きます（シークレットタブ不可）。</li>
+             <li>右上の <strong>メニュー [⋮]</strong> ＞ <strong>「ホーム画面に追加」</strong> ＞ <strong>「ショートカットを作成」</strong>（または「追加」）をタップします。</li>
+             <li>※v2.2で専用アプリアイコン＆マニフェストを内蔵したため、ホーム画面からスッキリ全画面で起動します！</li>
            </ol>`;
+    }
+
+    function formatFixedBreakdownLabel(cat) {
+      const fixedSum = (cat.recurringItems || []).reduce((s, r) => s + Math.round(Number(r.amount || 0)), 0);
+      const freeRem  = Math.round(Number(cat.budget || 0)) - fixedSum;
+      const freeTxt  = freeRem >= 0 ? `残り自由枠 ${formatYen(freeRem)}` : `予算超過 ▲${formatYen(Math.abs(freeRem))}`;
+      return { fixedSum, freeRem, text: `固定内訳 合計: ${formatYen(fixedSum)} ／ ${freeTxt}` };
     }
 
     function renderSettingsTab() {
@@ -2852,40 +3074,100 @@
         `;
       }).join('');
 
-      document.getElementById('split-kyosei-input').value = appState.settings?.allowanceSplit?.['共生'] ?? 25000;
-      document.getElementById('split-akie-input').value   = appState.settings?.allowanceSplit?.['明恵'] ?? 25000;
+      document.getElementById('split-kyosei-input').value = appState.settings?.allowanceSplit?.['共生'] ?? 30000;
+      document.getElementById('split-akie-input').value   = appState.settings?.allowanceSplit?.['明恵'] ?? 20000;
 
+      renderSettingsBudgetCards();
+      renderInstallGuide();
+      renderGasCodeBlock();
+    }
+
+    function renderSettingsBudgetCards() {
       const totalB = appState.categories.reduce((s, c) => s + Number(c.budget || 0), 0);
       setElText('settings-budget-total-val', formatYen(totalB));
-      document.getElementById('settings-budget-rows').innerHTML = appState.categories.map((c, i) => {
+
+      document.getElementById('settings-budget-rows').innerHTML = appState.categories.map((c, catIdx) => {
         const share = (totalB === 404000 && c.refShare !== undefined)
           ? Number(c.refShare).toFixed(1)
           : (totalB > 0 ? ((c.budget / totalB) * 100).toFixed(1) : '0.0');
-        return `
-          <div class="p-2.5 rounded-xl t-sub border grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
-            <div class="sm:col-span-5 flex items-center gap-2">
-              <span class="text-base">${c.icon}</span>
-              <input type="text" value="${escapeHtml(c.name)}" onchange="editCategoryMaster(${i}, 'name', this.value)"
-                     class="flex-1 t-input border rounded-lg px-2.5 py-1.5 font-extrabold outline-none">
-            </div>
-            <div class="sm:col-span-3">
-              <div class="relative">
-                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] t-muted">¥</span>
-                <input type="number" value="${c.budget}" oninput="editCategoryBudgetLive(${i}, this.value)"
-                       class="w-full t-input border rounded-lg pl-6 pr-2 py-1.5 font-extrabold text-right outline-none">
+
+        const recItems = Array.isArray(c.recurringItems) ? c.recurringItems : [];
+        const bd = formatFixedBreakdownLabel(c);
+
+        const recRowsHtml = recItems.length === 0
+          ? `<p class="text-[11px] t-muted py-1 px-1">毎月固定の支出は未登録です（変動費のみ、または右のボタンからいつでも追加できます）</p>`
+          : recItems.map((r, rIdx) => `
+              <div class="grid grid-cols-12 gap-1.5 sm:gap-2 items-center t-card border rounded-xl p-2">
+                <div class="col-span-12 sm:col-span-5">
+                  <input type="text" id="rec-name-${catIdx}-${rIdx}" value="${escapeHtml(r.name || '')}"
+                         placeholder="例: 保育園、習い事、携帯ローン"
+                         onchange="updateRecurringRuleField(${catIdx}, ${rIdx}, 'name', this.value)"
+                         class="w-full t-input border rounded-lg px-2.5 py-1.5 text-xs font-bold outline-none">
+                </div>
+                <div class="col-span-6 sm:col-span-4 relative">
+                  <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] t-muted">¥</span>
+                  <input type="number" inputmode="numeric" value="${r.amount ?? 0}"
+                         placeholder="7000"
+                         oninput="updateRecurringRuleAmountLive(${catIdx}, ${rIdx}, this.value)"
+                         class="w-full t-input border rounded-lg pl-6 pr-2 py-1.5 text-xs font-extrabold text-right outline-none">
+                </div>
+                <div class="col-span-4 sm:col-span-2">
+                  <select onchange="updateRecurringRuleField(${catIdx}, ${rIdx}, 'payer', this.value)"
+                          class="w-full t-input border rounded-lg px-1.5 py-1.5 text-[11px] font-extrabold outline-none">
+                    <option value="共通" ${r.payer === '共通' ? 'selected' : ''}>共通</option>
+                    <option value="共生" ${r.payer === '共生' ? 'selected' : ''}>共生</option>
+                    <option value="明恵" ${r.payer === '明恵' ? 'selected' : ''}>明恵</option>
+                  </select>
+                </div>
+                <div class="col-span-2 sm:col-span-1 flex justify-end">
+                  <button type="button" onclick="removeRecurringRule(${catIdx}, ${rIdx})"
+                          class="w-8 h-8 rounded-lg border flex items-center justify-center text-xs font-extrabold active:scale-95 transition-all"
+                          style="background-color: var(--over-bg); color: var(--over-color); border-color: var(--over-border);"
+                          title="この固定支出を削除">✕</button>
+                </div>
               </div>
-              <div class="text-[10px] text-right t-muted mt-0.5" id="share-hint-${i}">構成比 ${share}%</div>
+            `).join('');
+
+        return `
+          <div class="p-3 sm:p-3.5 rounded-2xl t-sub border space-y-2.5">
+            <!-- 上段: 項目アイコン・項目名・月間予算額 -->
+            <div class="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-1 min-w-[180px]">
+                <span class="text-lg shrink-0">${c.icon}</span>
+                <input type="text" value="${escapeHtml(c.name)}" onchange="editCategoryMaster(${catIdx}, 'name', this.value)"
+                       class="flex-1 t-input border rounded-xl px-3 py-1.5 text-xs sm:text-sm font-extrabold outline-none">
+              </div>
+              <div class="flex items-center gap-2 ml-auto shrink-0">
+                <div class="w-36 sm:w-40">
+                  <div class="relative">
+                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] font-bold t-muted">予算 ¥</span>
+                    <input type="number" inputmode="numeric" value="${c.budget}" oninput="editCategoryBudgetLive(${catIdx}, this.value)"
+                           class="w-full t-input border rounded-xl pl-12 pr-2.5 py-1.5 text-xs sm:text-sm font-extrabold text-right outline-none">
+                  </div>
+                </div>
+                <span class="text-[10px] font-bold t-muted w-16 text-right" id="share-hint-${catIdx}">構成比 ${share}%</span>
+              </div>
             </div>
-            <div class="sm:col-span-4">
-              <input type="text" value="${escapeHtml(c.note || '')}" placeholder="備考" onchange="editCategoryMaster(${i}, 'note', this.value)"
-                     class="w-full t-input border rounded-lg px-2.5 py-1.5 text-[11px] outline-none">
+
+            <!-- 下段: 毎月固定で出る支出リスト（自由記載の名前・金額・支払元・追加＆消去） -->
+            <div class="pl-0 sm:pl-7 space-y-2 pt-1 border-t t-border">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span id="cat-rec-summary-${catIdx}" class="text-[11px] font-extrabold ${bd.freeRem >= 0 ? 't-subtxt' : 't-over'}">
+                  📌 ${bd.text}
+                </span>
+                <button type="button" onclick="addRecurringRule(${catIdx})"
+                        class="px-2.5 py-1 rounded-lg border text-[11px] font-extrabold active:scale-95 transition-all"
+                        style="background-color: var(--blue-bg); color: var(--blue-color); border-color: var(--blue-border);">
+                  ＋ 毎月固定の支出を追加
+                </button>
+              </div>
+              <div class="space-y-1.5">
+                ${recRowsHtml}
+              </div>
             </div>
           </div>
         `;
       }).join('');
-
-      renderInstallGuide();
-      renderGasCodeBlock();
     }
 
     function editCategoryBudgetLive(idx, val) {
@@ -2897,6 +3179,12 @@
         const el = document.getElementById(`share-hint-${i}`);
         if (el) el.textContent = `構成比 ${totalB > 0 ? ((c.budget / totalB) * 100).toFixed(1) : '0.0'}%`;
       });
+      const bd = formatFixedBreakdownLabel(appState.categories[idx]);
+      const sumEl = document.getElementById(`cat-rec-summary-${idx}`);
+      if (sumEl) {
+        sumEl.textContent = `📌 ${bd.text}`;
+        sumEl.className = `text-[11px] font-extrabold ${bd.freeRem >= 0 ? 't-subtxt' : 't-over'}`;
+      }
       saveStateAndTriggerSync(true);
     }
 
@@ -2904,6 +3192,75 @@
       appState.categories[idx][key] = val;
       appState.settingsUpdatedAt = Date.now();
       saveStateAndTriggerSync(true);
+    }
+
+    function addRecurringRule(catIdx) {
+      const cat = appState.categories[catIdx];
+      if (!cat) return;
+      if (!Array.isArray(cat.recurringItems)) cat.recurringItems = [];
+      const defaultPayer = (cat.isPocket || cat.type === 'allowance')
+        ? (deviceConfig.userName === '明恵' ? '明恵' : '共生')
+        : '共通';
+
+      cat.recurringItems.push({
+        id: makeId('rec'),
+        name: '',
+        amount: 0,
+        payer: defaultPayer
+      });
+
+      appState.settingsUpdatedAt = Date.now();
+      saveStateAndTriggerSync(true);
+      renderSettingsBudgetCards();
+
+      const newIdx = cat.recurringItems.length - 1;
+      setTimeout(() => {
+        const inp = document.getElementById(`rec-name-${catIdx}-${newIdx}`);
+        if (inp) inp.focus();
+      }, 40);
+    }
+
+    function updateRecurringRuleAmountLive(catIdx, ruleIdx, val) {
+      const cat = appState.categories[catIdx];
+      if (!cat || !cat.recurringItems || !cat.recurringItems[ruleIdx]) return;
+      cat.recurringItems[ruleIdx].amount = Math.round(Number(val || 0));
+      appState.settingsUpdatedAt = Date.now();
+
+      const bd = formatFixedBreakdownLabel(cat);
+      const sumEl = document.getElementById(`cat-rec-summary-${catIdx}`);
+      if (sumEl) {
+        sumEl.textContent = `📌 ${bd.text}`;
+        sumEl.className = `text-[11px] font-extrabold ${bd.freeRem >= 0 ? 't-subtxt' : 't-over'}`;
+      }
+      saveStateAndTriggerSync(true);
+    }
+
+    function updateRecurringRuleField(catIdx, ruleIdx, field, val) {
+      const cat = appState.categories[catIdx];
+      if (!cat || !cat.recurringItems || !cat.recurringItems[ruleIdx]) return;
+      cat.recurringItems[ruleIdx][field] = val;
+      appState.settingsUpdatedAt = Date.now();
+      saveStateAndTriggerSync(true);
+    }
+
+    function removeRecurringRule(catIdx, ruleIdx) {
+      const cat = appState.categories[catIdx];
+      if (!cat || !Array.isArray(cat.recurringItems)) return;
+      const target = cat.recurringItems[ruleIdx];
+      cat.recurringItems.splice(ruleIdx, 1);
+      appState.settingsUpdatedAt = Date.now();
+      saveStateAndTriggerSync(true);
+      renderSettingsBudgetCards();
+      showToast(`固定支出「${(target && target.name) || '内訳'}」を削除しました`);
+    }
+
+    function saveBudgetSettingsAndOpenApply() {
+      // フォーカス中の入力欄を確定させてから反映モーダルを開く
+      if (document.activeElement && typeof document.activeElement.blur === 'function') {
+        document.activeElement.blur();
+      }
+      saveStateAndTriggerSync(true);
+      openAutoFixedModal();
     }
 
     function saveAllowanceSplit() {
@@ -2946,178 +3303,160 @@
     }
 
     // =========================================================================
-    // 18. 家族招待リンク ＆ QRコード発行
+    // 18. 💰 月別収入設定・編集モーダル
     // =========================================================================
-    function openInviteModal() {
-      const url = document.getElementById('gas-url-input').value.trim() || deviceConfig.gasUrl;
-      const key = document.getElementById('gas-key-input').value.trim() || deviceConfig.secretKey;
-      if (!url) {
-        showToast('先にGAS ウェブアプリ URLを入力してください', 'error');
-        return;
-      }
-      deviceConfig.gasUrl = url;
-      deviceConfig.secretKey = key;
-      saveDeviceConfig();
+    function openIncomeModal() {
+      syncAllMonthHeadings();
+      const ym = getActiveYm();
+      const mInc = appState.incomes.filter(i => (i.date || '').startsWith(ym));
 
-      uiState.inviteTargetUser = deviceConfig.userName === '共生' ? '明恵' : '共生';
-      renderInviteModalContent();
-      document.getElementById('invite-modal').classList.remove('hidden');
+      const kSal = mInc.find(i => i.earner === '共生' && String(i.id || '').includes('sal_'))
+                || mInc.find(i => i.earner === '共生');
+      const aSal = mInc.find(i => i.earner === '明恵' && String(i.id || '').includes('sal_'))
+                || mInc.find(i => i.earner === '明恵');
+
+      document.getElementById('quick-inc-kyosei').value = kSal ? kSal.amount : '';
+      document.getElementById('quick-inc-akie').value   = aSal ? aSal.amount : '';
+
+      renderIncomeModalItems();
+      document.getElementById('income-modal').classList.remove('hidden');
     }
 
-    function closeInviteModal() {
-      document.getElementById('invite-modal').classList.add('hidden');
+    function closeIncomeModal() {
+      document.getElementById('income-modal').classList.add('hidden');
     }
 
-    function setInviteTarget(u) {
-      uiState.inviteTargetUser = u;
-      renderInviteModalContent();
+    function renderIncomeModalItems() {
+      const ym = getActiveYm();
+      const mInc = appState.incomes
+        .filter(i => (i.date || '').startsWith(ym))
+        .sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+
+      document.getElementById('income-modal-items').innerHTML = mInc.length === 0
+        ? `<p class="text-xs t-muted py-2 text-center">この月の収入明細はまだありません</p>`
+        : mInc.map(inc => `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl t-sub border text-xs">
+              <div class="min-w-0">
+                <span class="font-extrabold px-1.5 py-0.5 rounded t-card border mr-1">${escapeHtml(inc.earner || '共通')}</span>
+                <span class="font-bold t-text">${escapeHtml(inc.memo || '収入')}</span>
+                <span class="text-[10px] font-mono t-muted ml-1">(${(inc.date || '').slice(5)})</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <span class="font-extrabold t-good">${formatYen(inc.amount)}</span>
+                <button type="button" onclick="deleteIncomeItem('${inc.id}')" class="px-2 py-1 rounded-lg t-card border text-[11px] t-over">🗑️</button>
+              </div>
+            </div>
+          `).join('');
     }
 
-    function buildInviteUrl() {
-      const base = location.origin + location.pathname;
-      const token = encodeBase64Url({
-        gasUrl: deviceConfig.gasUrl,
-        secretKey: deviceConfig.secretKey,
-        suggestedUser: uiState.inviteTargetUser
-      });
-      return `${base}#invite=${token}`;
-    }
+    function saveQuickMonthlyIncome() {
+      const ym = getActiveYm();
+      const kVal = Math.round(Number(document.getElementById('quick-inc-kyosei').value || 0));
+      const aVal = Math.round(Number(document.getElementById('quick-inc-akie').value || 0));
+      const nowTs = Date.now();
 
-    function renderInviteModalContent() {
-      const opts = [
-        { key: '明恵', icon: '👤' },
-        { key: '共生', icon: '👤' },
-        { key: '共通', icon: '👥' }
-      ];
-      document.getElementById('invite-target-pills').innerHTML = opts.map(o => {
-        const active = uiState.inviteTargetUser === o.key;
-        return `
-          <button type="button" onclick="setInviteTarget('${o.key}')"
-                  class="py-2 px-2 rounded-xl border text-xs font-extrabold transition-all"
-                  style="${active
-                    ? 'background-color: var(--accent); color: var(--accent-fg); border-color: transparent;'
-                    : 'background-color: var(--card-sub); color: var(--text-main); border-color: var(--card-border);'}">
-            ${o.icon} ${o.key}用
-          </button>
-        `;
-      }).join('');
+      const upsertSalary = (earner, val, suffix) => {
+        const detId = `sal_${ym.replace('-', '')}_${suffix}`;
+        const existing = appState.incomes.find(i =>
+          (i.date || '').startsWith(ym) && i.earner === earner && (i.id === detId || String(i.id || '').startsWith('seed_inc_'))
+        );
+        const targetId = existing ? existing.id : detId;
 
-      const inviteUrl = buildInviteUrl();
-      document.getElementById('invite-url-readonly').value = inviteUrl;
-
-      const qrBox = document.getElementById('invite-qr-box');
-      qrBox.innerHTML = '';
-      if (typeof QRCode !== 'undefined') {
-        try {
-          new QRCode(qrBox, {
-            text: inviteUrl,
-            width: 176,
-            height: 176,
-            colorDark: '#0f172a',
-            colorLight: '#ffffff',
-            correctLevel: QRCode.CorrectLevel.M
-          });
-        } catch (e) {
-          qrBox.innerHTML = `<p class="text-xs text-slate-500 p-4 text-center">下の「招待リンクをコピー」からLINE等で送信してください</p>`;
+        if (val > 0) {
+          delete appState.deletedIds[targetId];
+          const rec = {
+            id: targetId,
+            date: `${ym}-25`,
+            earner,
+            amount: val,
+            memo: `${uiState.currentMonth}月給与（手取り）`,
+            createdBy: deviceConfig.userName,
+            updatedAt: nowTs
+          };
+          const idx = appState.incomes.findIndex(i => i.id === targetId);
+          if (idx !== -1) appState.incomes[idx] = rec;
+          else appState.incomes.push(rec);
+        } else if (existing) {
+          appState.deletedIds[targetId] = nowTs;
+          appState.incomes = appState.incomes.filter(i => i.id !== targetId);
         }
-      } else {
-        qrBox.innerHTML = `<p class="text-xs text-slate-500 p-4 text-center">オフライン中：下のボタンからリンクをコピーできます</p>`;
-      }
+      };
+
+      upsertSalary('共生', kVal, 'k');
+      upsertSalary('明恵', aVal, 'a');
+
+      saveStateAndTriggerSync(true);
+      closeIncomeModal();
+      renderAll();
+      showToast(`${getActiveYmLabel()}の手取り収入を保存しました！`, 'success');
     }
 
-    function copyTextFallback(text, okMsg) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        document.execCommand('copy');
-        showToast(okMsg, 'success');
-      } catch (e) {
-        showToast('コピーに失敗しました', 'error');
-      }
-      document.body.removeChild(ta);
-    }
-
-    function copyInviteUrl() {
-      copyTextFallback(buildInviteUrl(), '招待リンクをコピーしました！LINEで家族に送ってください');
-    }
-
-    async function shareInviteNative() {
-      const url = buildInviteUrl();
-      if (navigator.share) {
-        try {
-          await navigator.share({
-            title: '家計2026 — 家族共有招待リンク',
-            text: '家計2026の共有招待リンクです（開くだけで初期設定が完了します）',
-            url
-          });
-          return;
-        } catch (e) {}
-      }
-      copyInviteUrl();
+    function deleteIncomeItem(id) {
+      appState.deletedIds[id] = Date.now();
+      appState.incomes = appState.incomes.filter(i => i.id !== id);
+      saveStateAndTriggerSync(true);
+      renderIncomeModalItems();
+      renderAll();
     }
 
     // =========================================================================
-    // 19. 電卓付き記帳モーダル（マイプロフィール連動・連続入力対応）
+    // 19. 電卓付き クイック記帳モーダル（支出・収入・編集・削除）
     // =========================================================================
-    function resolveDefaultPayerForCategory(catId) {
+    function getDefaultPayerForCategory(catId) {
       const cat = appState.categories.find(c => c.id === catId);
+      const me = (deviceConfig.userName === '明恵') ? '明恵' : (deviceConfig.userName === '共生' ? '共生' : '共通');
+      if (deviceConfig.payerPref === 'self') return me;
       if (cat && (cat.isPocket || cat.type === 'allowance')) {
-        return deviceConfig.userName === '共通' ? '共生' : deviceConfig.userName;
-      }
-      if (deviceConfig.payerPref === 'self') {
-        return deviceConfig.userName;
+        return me === '共通' ? '共生' : me;
       }
       return '共通';
     }
 
-    function openEntryModal(kind = 'expense', editingId = null, defaultDate = null, presetCatId = null) {
+    function openEntryModal(kind = 'expense', editingId = null, defaultDate = null, presetCategoryId = null) {
       modalState.kind = kind;
       modalState.editingId = editingId;
 
-      setElText('entry-modal-title', editingId ? '明細を編集' : '＋ 記帳する');
-      const writer = deviceConfig.userName === '共通' ? '共通端末' : deviceConfig.userName;
-      setElText('entry-creator-badge', `✍️ ${writer}`);
+      setElText('entry-creator-badge', `✍️ ${deviceConfig.userName || '共生'}`);
       document.getElementById('entry-delete-btn').classList.toggle('hidden', !editingId);
       document.getElementById('entry-kind-switcher').classList.toggle('hidden', !!editingId);
       document.getElementById('entry-continuous-box').classList.toggle('hidden', !!editingId);
 
+      const ym = getActiveYm();
+      const today = getTodayParts();
+      const fallbackDate = defaultDate
+        || (uiState.selectedDate && uiState.selectedDate.startsWith(ym) ? uiState.selectedDate : (ym === today.ym ? today.ymd : `${ym}-01`));
+
       if (editingId && kind === 'expense') {
         const tx = appState.transactions.find(t => t.id === editingId);
         if (!tx) return;
-        document.getElementById('entry-amount-expr').value = String(tx.amount);
-        document.getElementById('entry-date-input').value = tx.date;
-        document.getElementById('entry-memo-input').value = tx.memo || '';
-        modalState.categoryId = tx.categoryId;
+        setElText('entry-modal-title', '明細を編集');
+        modalState.categoryId = tx.categoryId || 'food';
         modalState.payer = tx.payer || '共通';
-      } else if (editingId && kind === 'income') {
-        const inc = appState.incomes.find(i => i.id === editingId);
-        if (!inc) return;
-        document.getElementById('entry-amount-expr').value = String(inc.amount);
-        document.getElementById('entry-date-input').value = inc.date;
-        document.getElementById('entry-memo-input').value = inc.memo || '';
-        modalState.payer = inc.earner || '共生';
+        document.getElementById('entry-amount-expr').value = String(tx.amount);
+        document.getElementById('entry-date-input').value = tx.date || fallbackDate;
+        document.getElementById('entry-memo-input').value = tx.memo || '';
       } else {
-        const ym = getActiveYm();
-        const today = getTodayParts();
-        const fallbackDate = defaultDate || (ym === today.ym ? today.ymd : uiState.selectedDate || `${ym}-01`);
-
+        setElText('entry-modal-title', '＋ 記帳する');
+        modalState.categoryId = presetCategoryId || 'food';
+        modalState.payer = kind === 'income'
+          ? (deviceConfig.userName === '明恵' ? '明恵' : '共生')
+          : getDefaultPayerForCategory(modalState.categoryId);
         document.getElementById('entry-amount-expr').value = '';
         document.getElementById('entry-date-input').value = fallbackDate;
         document.getElementById('entry-memo-input').value = '';
-        modalState.categoryId = presetCatId || 'food';
-        modalState.payer = kind === 'income'
-          ? (deviceConfig.userName === '明恵' ? '明恵' : '共生')
-          : resolveDefaultPayerForCategory(modalState.categoryId);
       }
 
-      updateCalcPreview();
       setEntryKind(kind);
+      updateCalcPreview();
       document.getElementById('entry-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('entry-amount-expr').focus(), 60);
+      setTimeout(() => {
+        const inp = document.getElementById('entry-amount-expr');
+        if (inp) inp.focus();
+      }, 60);
+    }
+
+    function closeEntryModal() {
+      document.getElementById('entry-modal').classList.add('hidden');
     }
 
     function setEntryKind(kind) {
@@ -3131,41 +3470,28 @@
         : 'background-color: transparent; color: var(--text-sub);';
 
       document.getElementById('entry-cat-wrap').classList.toggle('hidden', !isExp);
-      setElText('entry-payer-label', isExp ? '支払元（共通 ／ 共生 ／ 明恵）' : '受取人（共生 ／ 明恵 ／ その他収入）');
+      setElText('entry-payer-label', isExp ? '支払元（共通 ／ 共生 ／ 明恵）' : '収入の受取人（共生 ／ 明恵 ／ 共通）');
 
+      if (!isExp && !modalState.editingId && modalState.payer === '共通') {
+        modalState.payer = deviceConfig.userName === '明恵' ? '明恵' : '共生';
+      }
+      renderEntryCategoryGrid();
       renderEntryPayerPills();
-      if (isExp) renderEntryCategories();
     }
 
-    function renderEntryPayerPills() {
-      const list = modalState.kind === 'expense'
-        ? ['共通', '共生', '明恵']
-        : ['共生', '明恵', 'その他収入'];
-      if (!list.includes(modalState.payer)) modalState.payer = list[0];
-
-      document.getElementById('entry-payer-pills').innerHTML = list.map(p => {
-        const active = modalState.payer === p;
-        return `
-          <button type="button" onclick="modalState.payer='${p}'; renderEntryPayerPills();"
-                  class="tap-target py-2 px-2 rounded-xl border text-xs font-extrabold transition-all"
-                  style="${active
-                    ? 'background-color: var(--accent); color: var(--accent-fg); border-color: transparent;'
-                    : 'background-color: var(--card-sub); color: var(--text-sub); border-color: var(--card-border);'}">
-            ${p}
-          </button>
-        `;
-      }).join('');
-    }
-
-    function renderEntryCategories() {
+    function renderEntryCategoryGrid() {
       const d = computeMonthlyData(getActiveYm());
-      const rowMap = Object.fromEntries(d.catRows.map(r => [r.id, r]));
+      const curRow = d.catRows.find(r => r.id === modalState.categoryId);
+      setElText(
+        'entry-cat-remain-hint',
+        curRow ? `${curRow.icon} 予算残高: ${formatYen(curRow.remain)}` : ''
+      );
 
       document.getElementById('entry-cat-grid').innerHTML = appState.categories.map(c => {
         const active = modalState.categoryId === c.id;
         return `
-          <button type="button" onclick="selectModalCategory('${c.id}')"
-                  class="flex items-center gap-1.5 px-2.5 py-2 rounded-xl border text-left text-xs font-bold transition-all truncate"
+          <button type="button" onclick="selectEntryCategory('${c.id}')"
+                  class="px-2.5 py-2 rounded-xl border text-left text-xs font-extrabold flex items-center gap-1.5 transition-all"
                   style="${active
                     ? 'background-color: var(--accent); color: var(--accent-fg); border-color: transparent;'
                     : 'background-color: var(--card-sub); color: var(--text-main); border-color: var(--card-border);'}">
@@ -3174,34 +3500,55 @@
           </button>
         `;
       }).join('');
-
-      const st = rowMap[modalState.categoryId];
-      const hint = document.getElementById('entry-cat-remain-hint');
-      if (st && hint) {
-        hint.textContent = st.remain >= 0
-          ? `${uiState.currentMonth}月 残り予算 ${formatYen(st.remain)}`
-          : `${uiState.currentMonth}月 ${formatYen(Math.abs(st.remain))} 超過中`;
-        hint.className = `text-[11px] font-extrabold ${st.remain >= 0 ? 't-good' : 't-over'}`;
-      }
     }
 
-    function selectModalCategory(catId) {
+    function selectEntryCategory(catId) {
       modalState.categoryId = catId;
       if (!modalState.editingId) {
-        modalState.payer = resolveDefaultPayerForCategory(catId);
-        renderEntryPayerPills();
+        modalState.payer = getDefaultPayerForCategory(catId);
       }
-      renderEntryCategories();
+      renderEntryCategoryGrid();
+      renderEntryPayerPills();
+    }
+
+    function renderEntryPayerPills() {
+      const payers = ['共通', '共生', '明恵'];
+      document.getElementById('entry-payer-pills').innerHTML = payers.map(p => {
+        const active = modalState.payer === p;
+        return `
+          <button type="button" onclick="selectEntryPayer('${p}')"
+                  class="tap-target py-2 rounded-xl border text-xs font-extrabold transition-all"
+                  style="${active
+                    ? 'background-color: var(--accent); color: var(--accent-fg); border-color: transparent;'
+                    : 'background-color: var(--card-sub); color: var(--text-main); border-color: var(--card-border);'}">
+            ${p === '共通' ? '👥' : '👤'} ${p}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function selectEntryPayer(p) {
+      modalState.payer = p;
+      renderEntryPayerPills();
     }
 
     function updateCalcPreview() {
       const raw = document.getElementById('entry-amount-expr').value;
       const val = parseAmountExpression(raw);
-      if (!isNaN(val) && /[+\-*/]/.test(raw.slice(1))) {
-        setElText('calc-preview-badge', `＝ ${formatYen(val)}`);
+      const badge = document.getElementById('calc-preview-badge');
+      if (!badge) return;
+      if (!raw.trim() || isNaN(val)) {
+        badge.textContent = '';
       } else {
-        setElText('calc-preview-badge', '');
+        badge.textContent = `計算結果: ${formatYen(val)}`;
       }
+    }
+
+    function toggleMinusExpression() {
+      const inp = document.getElementById('entry-amount-expr');
+      const v = inp.value.trim();
+      inp.value = v.startsWith('-') ? v.slice(1) : `-${v}`;
+      updateCalcPreview();
     }
 
     function evaluateExprInField() {
@@ -3215,28 +3562,22 @@
 
     function appendCalcOperator(op) {
       const inp = document.getElementById('entry-amount-expr');
-      inp.value = (inp.value || '').replace(/[+\-*/]+$/, '') + op;
+      const v = inp.value.trim();
+      if (!v) {
+        if (op === '-') inp.value = '-';
+      } else if (/[+\-*/]$/.test(v)) {
+        inp.value = v.slice(0, -1) + op;
+      } else {
+        inp.value = v + op;
+      }
       inp.focus();
       updateCalcPreview();
     }
 
-    function addQuickYen(n) {
+    function addQuickYen(addAmt) {
       const inp = document.getElementById('entry-amount-expr');
       const cur = parseAmountExpression(inp.value);
-      inp.value = String((isNaN(cur) ? 0 : cur) + n);
-      updateCalcPreview();
-    }
-
-    function toggleMinusExpression() {
-      const inp = document.getElementById('entry-amount-expr');
-      const val = parseAmountExpression(inp.value);
-      if (!isNaN(val) && val !== 0) {
-        inp.value = String(-val);
-      } else if (inp.value.startsWith('-')) {
-        inp.value = inp.value.slice(1);
-      } else {
-        inp.value = '-' + inp.value;
-      }
+      inp.value = String((isNaN(cur) ? 0 : cur) + addAmt);
       updateCalcPreview();
     }
 
@@ -3245,63 +3586,64 @@
       updateCalcPreview();
     }
 
-    function closeEntryModal() {
-      document.getElementById('entry-modal').classList.add('hidden');
-    }
-
     function submitEntryModal() {
-      const date = document.getElementById('entry-date-input').value;
-      const amt  = parseAmountExpression(document.getElementById('entry-amount-expr').value);
-      const memo = document.getElementById('entry-memo-input').value.trim();
+      const rawExpr = document.getElementById('entry-amount-expr').value;
+      const amount = parseAmountExpression(rawExpr);
+      if (isNaN(amount) || amount === 0) {
+        showToast('金額を正しく入力してください', 'error');
+        return;
+      }
 
-      if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      const date = document.getElementById('entry-date-input').value;
+      if (!date) {
         showToast('日付を選択してください', 'error');
         return;
       }
-      if (isNaN(amt) || amt === 0) {
-        showToast('金額を入力してください', 'error');
-        return;
-      }
-
+      const memo = document.getElementById('entry-memo-input').value.trim();
       const nowTs = Date.now();
-      const creator = deviceConfig.userName === '共通' ? modalState.payer : deviceConfig.userName;
 
-      if (modalState.kind === 'expense') {
-        const rec = {
-          id: modalState.editingId || makeId('tx'),
-          date,
-          categoryId: modalState.categoryId,
-          payer: modalState.payer,
-          amount: amt,
-          memo,
-          createdBy: creator,
-          updatedAt: nowTs
-        };
-        if (modalState.editingId) {
-          const i = appState.transactions.findIndex(t => t.id === modalState.editingId);
-          if (i !== -1) appState.transactions[i] = rec;
-        } else {
-          appState.transactions.push(rec);
-        }
-      } else {
-        const rec = {
+      if (modalState.kind === 'income') {
+        const inc = {
           id: modalState.editingId || makeId('inc'),
           date,
           earner: modalState.payer,
-          amount: Math.abs(amt),
-          memo: memo || '手取り収入',
-          createdBy: creator,
+          amount,
+          memo: memo || '臨時収入',
+          createdBy: deviceConfig.userName || '共生',
           updatedAt: nowTs
         };
+        appState.incomes.push(inc);
+        showToast(`収入 ${formatYen(amount)} を記帳しました！`, 'success');
+      } else {
         if (modalState.editingId) {
-          const i = appState.incomes.findIndex(x => x.id === modalState.editingId);
-          if (i !== -1) appState.incomes[i] = rec;
+          const idx = appState.transactions.findIndex(t => t.id === modalState.editingId);
+          if (idx !== -1) {
+            appState.transactions[idx] = {
+              ...appState.transactions[idx],
+              date,
+              categoryId: modalState.categoryId,
+              payer: modalState.payer,
+              amount,
+              memo,
+              updatedAt: nowTs
+            };
+          }
+          showToast('明細を更新しました！', 'success');
         } else {
-          appState.incomes.push(rec);
+          appState.transactions.push({
+            id: makeId('tx'),
+            date,
+            categoryId: modalState.categoryId,
+            payer: modalState.payer,
+            amount,
+            memo,
+            createdBy: deviceConfig.userName || '共生',
+            updatedAt: nowTs
+          });
+          showToast(`${formatYen(amount)} を記帳しました！`, 'success');
         }
       }
 
-      // 記帳した年月・日付へ表示月も確実に同期
       const [dy, dm] = date.split('-').map(Number);
       uiState.currentYear = dy;
       uiState.currentMonth = dm;
@@ -3310,22 +3652,32 @@
       saveStateAndTriggerSync(true);
       renderAll();
 
-      const keepOpen = !modalState.editingId && document.getElementById('entry-continuous-check').checked;
-      if (keepOpen) {
+      const cont = !modalState.editingId && document.getElementById('entry-continuous-check').checked;
+      if (cont) {
         document.getElementById('entry-amount-expr').value = '';
         document.getElementById('entry-memo-input').value = '';
         updateCalcPreview();
-        renderEntryCategories();
         document.getElementById('entry-amount-expr').focus();
-        showToast('保存しました！続けて次のレシートを入力できます', 'success');
       } else {
         closeEntryModal();
-        showToast('記帳しました', 'success');
       }
     }
 
+    function deleteCurrentEntry() {
+      if (!modalState.editingId) return;
+      const targetId = modalState.editingId;
+      openConfirmModal('明細を削除', 'この明細を削除しますか？（家族共有先からも自動削除されます）', '削除する', true, () => {
+        appState.deletedIds[targetId] = Date.now();
+        appState.transactions = appState.transactions.filter(t => t.id !== targetId);
+        saveStateAndTriggerSync(true);
+        closeEntryModal();
+        renderAll();
+        showToast('明細を削除しました');
+      });
+    }
+
     function quickDeleteTransaction(id) {
-      openConfirmModal('明細を削除', 'この明細を削除しますか？（クラウド同期時にも削除が反映されます）', '削除する', true, () => {
+      openConfirmModal('明細を削除', 'この明細を削除しますか？', '削除する', true, () => {
         appState.deletedIds[id] = Date.now();
         appState.transactions = appState.transactions.filter(t => t.id !== id);
         saveStateAndTriggerSync(true);
@@ -3334,59 +3686,93 @@
       });
     }
 
-    function deleteCurrentEntry() {
-      const id = modalState.editingId;
-      if (!id) return;
-      openConfirmModal('記録を削除', 'この記録を削除しますか？', '削除する', true, () => {
-        appState.deletedIds[id] = Date.now();
-        if (modalState.kind === 'expense') {
-          appState.transactions = appState.transactions.filter(t => t.id !== id);
-        } else {
-          appState.incomes = appState.incomes.filter(i => i.id !== id);
-        }
-        saveStateAndTriggerSync(true);
-        closeEntryModal();
-        renderAll();
-        showToast('削除しました');
+    // =========================================================================
+    // 20. 📌 毎月固定支出（recurringItems）一括反映・確認モーダル（二重計上防止）
+    // =========================================================================
+    function applyUnappliedRecurringQuick() {
+      const ym = getActiveYm();
+      const statusList = getMonthlyRecurringStatusList(ym);
+      const targets = statusList.filter(x => x.needsApply);
+
+      if (targets.length === 0) {
+        showToast(`${getActiveYmLabel()}の毎月固定支出はすべて反映済みです`, 'info');
+        return;
+      }
+
+      const nowTs = Date.now();
+      targets.forEach(item => {
+        delete appState.deletedIds[item.detId];
+        const rec = {
+          id: item.detId,
+          date: `${ym}-01`,
+          categoryId: item.categoryId,
+          payer: item.payer,
+          amount: Math.round(item.amount),
+          memo: item.name,
+          recurringId: item.ruleId,
+          isRecurring: true,
+          createdBy: deviceConfig.userName,
+          updatedAt: nowTs
+        };
+        const exIdx = appState.transactions.findIndex(t => t.id === item.detId);
+        if (exIdx !== -1) appState.transactions[exIdx] = rec;
+        else appState.transactions.push(rec);
       });
+
+      saveStateAndTriggerSync(true);
+      renderAll();
+      showToast(`${getActiveYmLabel()}に毎月固定の支出 ${targets.length}件を反映しました！`, 'success');
     }
 
-    // =========================================================================
-    // 20. 📌 固定費・積立 ワンタップ一括計上モーダル（2027年1月など未入力月対応）
-    // =========================================================================
     function openAutoFixedModal() {
       syncAllMonthHeadings();
       const ym = getActiveYm();
-      const d = computeMonthlyData(ym);
+      const statusList = getMonthlyRecurringStatusList(ym);
 
-      autoFixedDraft = d.catRows
-        .filter(r => r.isFixedOrSaving || Number(r.autoFixed) > 0)
-        .map(r => {
-          const defaultAmt = Number(r.autoFixed) > 0 ? Number(r.autoFixed) : Number(r.budget);
-          return {
-            categoryId: r.id,
-            name: r.name,
-            icon: r.icon,
-            amount: defaultAmt,
-            exists: r.actual > 0,
-            checked: r.actual === 0 && defaultAmt > 0
-          };
-        });
+      autoFixedDraft = statusList.map(r => ({
+        ...r,
+        checked: r.needsApply
+      }));
 
-      document.getElementById('auto-fixed-items').innerHTML = autoFixedDraft.map((item, idx) => `
-        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl t-sub border text-xs ${item.exists ? 'opacity-60' : ''}">
-          <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
-            <input type="checkbox" ${item.checked ? 'checked' : ''} onchange="autoFixedDraft[${idx}].checked = this.checked" class="w-4 h-4 rounded accent-teal-700">
-            <span>${item.icon}</span>
-            <span class="font-bold t-text truncate">${escapeHtml(item.name)}</span>
-          </label>
-          <div class="flex items-center gap-1.5 shrink-0">
-            ${item.exists ? `<span class="text-[10px] px-1.5 py-0.5 rounded t-card border t-muted">計上済</span>` : ''}
-            <input type="number" value="${item.amount}" onchange="autoFixedDraft[${idx}].amount = Number(this.value || 0)"
-                   class="w-24 t-input border rounded-lg px-2 py-1 text-right font-extrabold outline-none">
+      if (autoFixedDraft.length === 0) {
+        document.getElementById('auto-fixed-items').innerHTML = `
+          <div class="p-4 rounded-2xl t-sub border text-center space-y-2">
+            <p class="text-xs font-extrabold t-text">毎月固定の支出がまだ登録されていません</p>
+            <p class="text-[11px] t-subtxt">「⚙️ 家族共有・設定」タブの各項目から「保育園 ¥7,000」などの毎月固定支出を追加できます。</p>
           </div>
-        </div>
-      `).join('');
+        `;
+      } else {
+        document.getElementById('auto-fixed-items').innerHTML = autoFixedDraft.map((item, idx) => {
+          const stateBadge = item.appliedTx
+            ? `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border" style="background-color: var(--good-bg); color: var(--good-color); border-color: var(--good-border);">反映済</span>`
+            : item.wasDeletedInMonth
+            ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded t-card border t-muted">今月削除済</span>`
+            : `<span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border" style="background-color: var(--blue-bg); color: var(--blue-color); border-color: var(--blue-border);">未反映</span>`;
+
+          return `
+            <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl t-sub border text-xs ${item.appliedTx ? 'opacity-65' : ''}">
+              <label class="flex items-center gap-2 min-w-0 cursor-pointer flex-1">
+                <input type="checkbox" ${item.checked ? 'checked' : ''} ${item.appliedTx ? 'disabled' : ''}
+                       onchange="autoFixedDraft[${idx}].checked = this.checked" class="w-4 h-4 rounded accent-teal-700 shrink-0">
+                <span class="shrink-0">${item.icon}</span>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-extrabold t-text truncate">${escapeHtml(item.name)}</span>
+                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold t-card border">${escapeHtml(item.payer)}</span>
+                    ${stateBadge}
+                  </div>
+                  <div class="text-[10px] t-muted truncate">${escapeHtml(item.categoryName)}</div>
+                </div>
+              </label>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <input type="number" value="${item.amount}" ${item.appliedTx ? 'disabled' : ''}
+                       onchange="autoFixedDraft[${idx}].amount = Number(this.value || 0)"
+                       class="w-24 t-input border rounded-lg px-2 py-1 text-right font-extrabold outline-none">
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
 
       document.getElementById('auto-fixed-modal').classList.remove('hidden');
     }
@@ -3396,10 +3782,10 @@
     }
 
     function commitAutoFixedItems() {
-      const targets = autoFixedDraft.filter(x => x.checked && x.amount > 0);
+      const targets = autoFixedDraft.filter(x => x.checked && !x.appliedTx && x.amount !== 0);
       if (targets.length === 0) {
         closeAutoFixedModal();
-        showToast('一括計上する項目が選択されていません', 'info');
+        showToast('新しく反映する未計上の固定支出はありません', 'info');
         return;
       }
 
@@ -3408,19 +3794,20 @@
 
       targets.forEach(item => {
         // 決定論的ID（夫婦が同じ月に押しても重複計上にならない設計）
-        const detId = `fixed_${ym.replace('-', '')}_${item.categoryId}`;
-        delete appState.deletedIds[detId];
+        delete appState.deletedIds[item.detId];
         const rec = {
-          id: detId,
+          id: item.detId,
           date: `${ym}-01`,
           categoryId: item.categoryId,
-          payer: '共通',
+          payer: item.payer,
           amount: Math.round(item.amount),
-          memo: `${uiState.currentMonth}月 固定費・積立一括計上`,
+          memo: item.name,
+          recurringId: item.ruleId,
+          isRecurring: true,
           createdBy: deviceConfig.userName,
           updatedAt: nowTs
         };
-        const exIdx = appState.transactions.findIndex(t => t.id === detId);
+        const exIdx = appState.transactions.findIndex(t => t.id === item.detId);
         if (exIdx !== -1) appState.transactions[exIdx] = rec;
         else appState.transactions.push(rec);
       });
@@ -3428,7 +3815,7 @@
       saveStateAndTriggerSync(true);
       closeAutoFixedModal();
       renderAll();
-      showToast(`${getActiveYmLabel()}に${targets.length}件の固定費・積立を一括計上しました！`, 'success');
+      showToast(`${getActiveYmLabel()}に${targets.length}件の毎月固定支出を反映しました！`, 'success');
     }
 
     // =========================================================================
@@ -3437,7 +3824,7 @@
     function renderGasCodeBlock() {
       const gasLines = [
         '// =====================================================================',
-        '// 家計2026 v2.1 — 夫婦・家族共有スマートマージ Google Apps Script (Code.gs)',
+        '// 家計2026 v2.2 — 夫婦・家族共有スマートマージ Google Apps Script (Code.gs)',
         '// =====================================================================',
         'const SECRET_KEY = "YOUR_FAMILY_SECRET"; // ←ご夫婦で決めた合言葉に変更してください',
         'const CHUNK_SIZE = 40000;',
