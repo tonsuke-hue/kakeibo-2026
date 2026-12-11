@@ -642,6 +642,17 @@
           </label>
         </div>
         <div class="pt-2 border-t t-border flex flex-wrap items-center justify-between gap-2">
+          <div class="text-[11px] t-subtxt">
+            <span class="font-extrabold t-text">📦 年別アーカイブ（軽量化）</span>：古い年の明細をJSON保存して本体から整理します
+          </div>
+          <div class="flex items-center gap-1.5">
+            <input type="number" id="archive-year-input" value="2025" min="2020" max="2099" class="w-20 t-input border rounded-xl px-2.5 py-1.5 text-xs font-extrabold text-center outline-none">
+            <button type="button" onclick="archiveYearData()" class="px-3 py-1.5 rounded-xl t-sub border text-xs font-extrabold t-blue t-hover">
+              年のデータを退避＆軽量化
+            </button>
+          </div>
+        </div>
+        <div class="pt-2 border-t t-border flex flex-wrap items-center justify-between gap-2">
           <span class="text-[11px] t-muted">ストレージ: <code>kakeibo_2026_v2_state</code> / <code>kakeibo_2026_v2_device</code></span>
           <button type="button" onclick="confirmResetToSeed()" class="px-3 py-1.5 rounded-xl border text-xs font-bold" style="background-color: var(--over-bg); color: var(--over-color); border-color: var(--over-border);">
             「家計2026」初期データにリセット
@@ -1069,116 +1080,17 @@
     }
 
     function createSeedState() {
-      const mkTx = (id, date, categoryId, payer, amount, memo, createdBy = '共生', recurringId = null) => ({
-        id,
-        date,
-        categoryId,
-        payer,
-        amount,
-        memo,
-        createdBy,
-        ...(recurringId ? { recurringId, isRecurring: true } : {}),
-        updatedAt: SEED_TIMESTAMP
-      });
-
-      const mkInc = (id, date, earner, amount, memo) => ({
-        id,
-        date,
-        earner,
-        amount,
-        memo,
-        createdBy: earner === '明恵' ? '明恵' : '共生',
-        updatedAt: SEED_TIMESTAMP
-      });
-
-      // 2026年11月 収入合計 ¥433,859（共生 ¥264,862 / 明恵 ¥168,997）
-      const incomes = [
-        mkInc('seed_inc_202611_k', '2026-11-25', '共生', 264862, '11月給与（手取り）'),
-        mkInc('seed_inc_202611_a', '2026-11-25', '明恵', 168997, '11月給与（手取り）')
-      ];
-
-      // 2026年11月 支出（合計 ¥377,582）＆ 2026年12月 支出（合計 ¥148,115）
-      const transactions = [
-        // --- 2026-11 固定費・先取り積立計上分 ---
-        mkTx('seed_202611_housing',   '2026-11-01', 'housing',     '共通', 83400, '家賃・駐車場', '共生', 'rec_rent'),
-        mkTx('seed_202611_carloan',   '2026-11-01', 'car_loan',    '共通', 23800, '車のローン', '共生', 'rec_carloan'),
-        mkTx('seed_202611_scholar',   '2026-11-01', 'scholarship', '共通', 14200, '奨学金返済', '共生', 'rec_scholar'),
-        mkTx('seed_202611_nisa',      '2026-11-01', 'investment',  '共通', 50000, '先取り貯蓄・NISA', '共生', 'rec_nisa'),
-        mkTx('seed_202611_comm',      '2026-11-25', 'comm',        '共通', 10740, '夫婦スマホ＋ネット'),
-        mkTx('seed_202611_ins',       '2026-11-25', 'insurance',   '共通', 990,   '保険料', '共生', 'rec_ins'),
-        mkTx('seed_202611_edu_1',     '2026-11-05', 'education',   '共通', 17000, '習い事', '共生', 'rec_lesson'),
-        mkTx('seed_202611_edu_2',     '2026-11-16', 'education',   '共通', 11659, '保育園・諸費等', '明恵', 'rec_hoiku'),
-
-        // --- 2026-11 ガソリン代（計 ¥14,426：共通 ¥2,332、明恵 ¥12,094） ---
-        mkTx('seed_202611_gas_c',     '2026-11-08', 'gasoline',    '共通', 2332,  'ガソリン給油（共通）', '共生'),
-        mkTx('seed_202611_gas_a',     '2026-11-19', 'gasoline',    '明恵', 12094, 'ガソリン給油（明恵立替）', '明恵'),
-
-        // --- 2026-11 食費（計 ¥52,723：共通 ¥50,143［複数日分散］＋ 共通 ¥2,580） ---
-        mkTx('seed_202611_food_01',   '2026-11-02', 'food',        '共通', 3050,  'スーパー食材買い出し'),
-        mkTx('seed_202611_food_02',   '2026-11-03', 'food',        '共通', 437,   'パン・牛乳', '明恵'),
-        mkTx('seed_202611_food_03',   '2026-11-04', 'food',        '共通', 108,   '買い足し食材', '明恵'),
-        mkTx('seed_202611_food_04',   '2026-11-06', 'food',        '共通', 1508,  '平日食材'),
-        mkTx('seed_202611_food_05',   '2026-11-07', 'food',        '共通', 1010,  '青果・惣菜'),
-        mkTx('seed_202611_food_06',   '2026-11-08', 'food',        '共通', 3675,  '週末スーパーまとめ買い'),
-        mkTx('seed_202611_food_07',   '2026-11-11', 'food',        '共通', 4332,  '食材まとめ買い', '明恵'),
-        mkTx('seed_202611_food_08',   '2026-11-14', 'food',        '共通', 4920,  '週末スーパー買い出し'),
-        mkTx('seed_202611_food_09',   '2026-11-17', 'food',        '共通', 8026,  '肉・魚・調味料まとめ買い'),
-        mkTx('seed_202611_food_10',   '2026-11-20', 'food',        '共通', 3647,  'スーパー食材', '明恵'),
-        mkTx('seed_202611_food_11',   '2026-11-21', 'food',        '共通', 2734,  '生鮮食品・果物'),
-        mkTx('seed_202611_food_12',   '2026-11-23', 'food',        '共通', 2039,  '祝日食材買い足し'),
-        mkTx('seed_202611_food_13',   '2026-11-24', 'food',        '共通', 14657, '11月後半スーパー食費分'),
-        mkTx('seed_202611_food_14',   '2026-11-26', 'food',        '共通', 2580,  '外食・追加食材', '明恵'),
-
-        // --- 2026-11 水道光熱費（計 ¥15,886） ---
-        mkTx('seed_202611_util',      '2026-11-12', 'utilities',   '共通', 15886, '電気・ガス・水道代'),
-
-        // --- 2026-11 日用品・雑費（計 ¥23,288：共通 ¥10,188、共生 ¥5,796、明恵 ¥7,304） ---
-        mkTx('seed_202611_daily_c',   '2026-11-09', 'daily',       '共通', 10188, '日用消耗品・子ども用品'),
-        mkTx('seed_202611_daily_k',   '2026-11-15', 'daily',       '共生', 5796,  'ドラッグストア・雑貨（共生立替）', '共生'),
-        mkTx('seed_202611_daily_a',   '2026-11-22', 'daily',       '明恵', 7304,  '衣服・学用品・医療費（明恵立替）', '明恵'),
-
-        // --- 2026-11 小遣い（夫婦分）計 ¥41,570 ---
-        // 共生 ¥21,675（携帯ローン ¥4,994、昼ごはん ¥1,230、法人補助 -¥450、その他 ¥15,901）
-        mkTx('seed_202611_alk_01',    '2026-11-05', 'allowance',   '共生', 4994,  '携帯ローン（共生）', '共生', 'rec_p_kyosei_phone'),
-        mkTx('seed_202611_alk_02',    '2026-11-07', 'allowance',   '共生', 1230,  '昼ごはん', '共生'),
-        mkTx('seed_202611_alk_03',    '2026-11-07', 'allowance',   '共生', -450,  '法人補助（昼食補助相殺）', '共生'),
-        mkTx('seed_202611_alk_04',    '2026-11-12', 'allowance',   '共生', 1901,  'コンビニ・カフェ・軽食', '共生'),
-        mkTx('seed_202611_alk_05',    '2026-11-18', 'allowance',   '共生', 14000, '趣味・その他買い物', '共生'),
-
-        // 明恵 ¥19,895（Edyチャージ ¥3,000、携帯ローン ¥2,085、その他買い物 ¥14,810）
-        mkTx('seed_202611_ala_01',    '2026-11-03', 'allowance',   '明恵', 3000,  'Edyチャージ', '明恵'),
-        mkTx('seed_202611_ala_02',    '2026-11-05', 'allowance',   '明恵', 2085,  '携帯ローン（明恵）', '明恵', 'rec_p_akie_phone'),
-        mkTx('seed_202611_ala_03',    '2026-11-15', 'allowance',   '明恵', 5010,  'ランチ・日用小物', '明恵'),
-        mkTx('seed_202611_ala_04',    '2026-11-21', 'allowance',   '明恵', 9800,  '美容・その他買い物', '明恵'),
-
-        // --- 2026-11 娯楽・レジャー費（計 ¥17,900：共通 ¥15,510、共生 ¥910、共通調整 ¥1,480） ---
-        mkTx('seed_202611_lei_01',    '2026-11-14', 'leisure',     '共通', 15510, '家族レジャー・週末お出かけ'),
-        mkTx('seed_202611_lei_02',    '2026-11-22', 'leisure',     '共生', 910,   'お出かけ軽食（共生立替）', '共生'),
-        mkTx('seed_202611_lei_03',    '2026-11-23', 'leisure',     '共通', 1480,  '週末プチ外食（共通調整）'),
-
-        // --- 2026-12 支出（合計 ¥148,115） ---
-        mkTx('seed_202612_housing',   '2026-12-01', 'housing',     '共通', 83400, '家賃・駐車場', '共生', 'rec_rent'),
-        mkTx('seed_202612_carloan',   '2026-12-01', 'car_loan',    '共通', 23800, '車のローン', '共生', 'rec_carloan'),
-        mkTx('seed_202612_scholar',   '2026-12-01', 'scholarship', '共通', 14200, '奨学金返済', '共生', 'rec_scholar'),
-        mkTx('seed_202612_ins',       '2026-12-02', 'insurance',   '共通', 990,   '保険料', '共生', 'rec_ins'),
-        mkTx('seed_202612_edu',       '2026-12-05', 'education',   '共通', 17000, '習い事', '共生', 'rec_lesson'),
-        mkTx('seed_202612_food',      '2026-12-03', 'food',        '共通', 2580,  'スーパー食材'),
-        mkTx('seed_202612_ala',       '2026-12-04', 'allowance',   '明恵', 3000,  'Edyチャージ', '明恵'),
-        mkTx('seed_202612_lei_01',    '2026-12-06', 'leisure',     '共通', 1665,  '週末お出かけ'),
-        mkTx('seed_202612_lei_02',    '2026-12-07', 'leisure',     '共通', 1480,  'プチ外食')
-      ];
-
       return {
-        version: 2.2,
+        version: 2.3,
         categories: createDefaultCategories(),
-        transactions,
-        incomes,
+        transactions: [],
+        incomes: [],
         deletedIds: {},
         settings: {
           themeBg: '#fdfbf7',
           allowanceSplit: {
-            '共生': 30000,
-            '明恵': 20000
+            '共生': 25000,
+            '明恵': 25000
           }
         },
         settingsUpdatedAt: SEED_TIMESTAMP,
@@ -1718,7 +1630,18 @@
       } catch (e) {}
     }
 
+    function pruneOldDeletedIds() {
+      if (!appState.deletedIds || typeof appState.deletedIds !== 'object') return;
+      const threshold = Date.now() - (90 * 24 * 60 * 60 * 1000);
+      Object.keys(appState.deletedIds).forEach(id => {
+        if (Number(appState.deletedIds[id] || 0) < threshold) {
+          delete appState.deletedIds[id];
+        }
+      });
+    }
+
     function saveStateAndTriggerSync(markDirty = true) {
+      pruneOldDeletedIds();
       appState.updatedAt = Date.now();
       try {
         localStorage.setItem(STATE_KEY_V2, JSON.stringify(appState));
@@ -3990,6 +3913,54 @@
       a.click();
       URL.revokeObjectURL(a.href);
       showToast('JSONバックアップを保存しました', 'success');
+    }
+
+function archiveYearData() {
+      const yearStr = String(document.getElementById('archive-year-input')?.value || '').trim();
+      if (!/^\d{4}$/.test(yearStr)) {
+        showToast('4桁の西暦（例: 2025）を入力してください', 'error');
+        return;
+      }
+      const prefix = `${yearStr}-`;
+      const targetTx  = appState.transactions.filter(t => (t.date || '').startsWith(prefix));
+      const targetInc = appState.incomes.filter(i => (i.date || '').startsWith(prefix));
+
+      if (targetTx.length === 0 && targetInc.length === 0) {
+        showToast(`${yearStr}年のデータは存在しません`, 'info');
+        return;
+      }
+
+      openConfirmModal(
+        `${yearStr}年のデータをアーカイブ`,
+        `${yearStr}年の支出 ${targetTx.length}件・収入 ${targetInc.length}件をJSONファイルとして保存し、アプリ本体から削除して軽量化しますか？\n（※保存したJSONからいつでも復元できます）`,
+        '保存して軽量化する',
+        false,
+        () => {
+          const archivePayload = {
+            archivedYear: yearStr,
+            archivedAt: new Date().toISOString(),
+            categories: appState.categories,
+            transactions: targetTx,
+            incomes: targetInc
+          };
+          const blob = new Blob([JSON.stringify(archivePayload, null, 2)], { type: 'application/json' });
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = `家計2026_アーカイブ_${yearStr}年.json`;
+          a.click();
+          URL.revokeObjectURL(a.href);
+
+          const nowTs = Date.now();
+          targetTx.forEach(t => { appState.deletedIds[t.id] = nowTs; });
+          targetInc.forEach(i => { appState.deletedIds[i.id] = nowTs; });
+          appState.transactions = appState.transactions.filter(t => !(t.date || '').startsWith(prefix));
+          appState.incomes = appState.incomes.filter(i => !(i.date || '').startsWith(prefix));
+
+          saveStateAndTriggerSync(true);
+          renderAll();
+          showToast(`${yearStr}年分をアーカイブ保存し、本体を軽量化しました`, 'success');
+        }
+      );
     }
 
     function importBackupJSON(e) {
