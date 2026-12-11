@@ -96,7 +96,11 @@
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-    .pb-safe { padding-bottom: calc(env(safe-area-inset-bottom) + 0.35rem); }
+    ..pb-safe { padding-bottom: calc(env(safe-area-inset-bottom) + 0.35rem); }
+    .fab-pos { bottom: calc(env(safe-area-inset-bottom) + 5.25rem); }
+    @media (min-width: 768px) {
+      .fab-pos { bottom: 1.5rem; }
+    }
 
     @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
     @keyframes slideUp { from { transform: translateY(14px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
@@ -106,8 +110,7 @@
     .tap-target { min-height: 44px; }
   </style>
 </head>
-<body class="font-sans antialiased min-h-screen pb-28 md:pb-14 overflow-x-hidden">
-
+<body class="font-sans antialiased min-h-screen pb-36 md:pb-16 overflow-x-hidden">
   <!-- ==================== 上部固定ヘッダー（月移動＆プロフィール切替） ==================== -->
   <header class="sticky top-0 z-30 t-header backdrop-blur-md border-b">
     <div class="max-w-5xl mx-auto px-2.5 sm:px-4 h-15 py-2 flex items-center justify-between gap-1.5 sm:gap-3">
@@ -680,7 +683,7 @@
 
   <!-- ==================== 右下フローティング記帳ボタン（＋ 記帳） ==================== -->
   <button type="button" onclick="openEntryModal('expense')"
-          class="fixed right-4 bottom-20 md:bottom-6 z-30 flex items-center gap-1.5 px-4 py-3.5 rounded-full t-accent font-extrabold text-xs sm:text-sm shadow-xl active:scale-95 transition-transform">
+          class="fixed right-4 fab-pos z-40 flex items-center gap-1.5 px-4 py-3.5 rounded-full t-accent font-extrabold text-xs sm:text-sm shadow-xl active:scale-95 transition-transform">
     <span class="text-base leading-none">＋</span>
     <span>記帳</span>
   </button>
