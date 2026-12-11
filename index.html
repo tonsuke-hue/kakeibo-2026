@@ -462,6 +462,21 @@
           <div id="analytics-bars-box" class="space-y-2.5"></div>
         </div>
       </div>
+
+      <!-- 4. 過去6ヶ月の月別収支・黒字推移チャート -->
+      <div class="t-card rounded-2xl border p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-extrabold t-text">📈 過去6ヶ月の月別収支・黒字推移</h3>
+            <p class="text-[11px] t-subtxt">選択月を含む直近6ヶ月の収入・支出・収支差額（黒字/赤字）の推移</p>
+          </div>
+          <div class="flex items-center gap-3 text-[10px] font-bold t-subtxt">
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(--good-color);"></span>収入</span>
+            <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm" style="background-color: var(--blue-color);"></span>支出</span>
+          </div>
+        </div>
+        <div id="analytics-trend-box" class="space-y-2"></div>
+      </div>
     </section>
 
     <!-- =================================================================== -->
@@ -583,7 +598,7 @@
         <div class="t-card rounded-2xl border p-4 space-y-3">
           <div>
             <h2 class="text-sm font-extrabold t-text">👛 夫婦お小遣い枠の配分設定</h2>
-            <p class="text-xs t-subtxt">初期値：共生 ¥30,000・明恵 ¥20,000（自由に変更可能）</p>
+            <p class="text-xs t-subtxt">初期値：共生 ¥25,000・明恵 ¥25,000（自由に変更可能）</p>
           </div>
           <div class="grid grid-cols-2 gap-2.5">
             <div>
@@ -2341,8 +2356,8 @@
 
       // 2. 夫婦お小遣いメーター（毎月固定のお小遣い支出内訳＆残り自由枠も可視化）
       const alRow = d.catRows.find(r => r.id === 'allowance') || { actual: 0, budget: 50000, items: [], validRecurring: [], byPayer: { '共生': 0, '明恵': 0 } };
-      const splitK = Number(appState.settings?.allowanceSplit?.['共生'] ?? 30000);
-      const splitA = Number(appState.settings?.allowanceSplit?.['明恵'] ?? 20000);
+      const splitK = Number(appState.settings?.allowanceSplit?.['共生'] ?? 25000);
+      const splitA = Number(appState.settings?.allowanceSplit?.['明恵'] ?? 25000);
       setElText(
         'pocket-total-badge',
         `夫婦計 ${formatYen(alRow.actual)} / ${formatYen(alRow.budget)} (${alRow.budget > 0 ? ((alRow.actual / alRow.budget) * 100).toFixed(1) : 0}%)`
@@ -2919,6 +2934,54 @@
           </div>
         `;
       }).join('');
+
+      // 5. 過去6ヶ月の月別収支・黒字推移
+      const trendBox = document.getElementById('analytics-trend-box');
+      if (trendBox) {
+        const months = [];
+        for (let i = 5; i >= 0; i--) {
+          const dt = new Date(uiState.currentYear, uiState.currentMonth - 1 - i, 1);
+          const y = dt.getFullYear();
+          const m = dt.getMonth() + 1;
+          const ymStr = `${y}-${String(m).padStart(2, '0')}`;
+          const mData = computeMonthlyData(ymStr);
+          months.push({
+            label: `${m}月`,
+            fullLabel: `${y}/${String(m).padStart(2, '0')}`,
+            income: mData.totalIncome,
+            spend: mData.totalSpend,
+            surplus: mData.surplus,
+            isCurrent: ymStr === ym
+          });
+        }
+        const maxTrend = Math.max(...months.map(x => Math.max(x.income, x.spend)), 1);
+
+        trendBox.innerHTML = `
+          <div class="grid grid-cols-6 gap-2 pt-2 items-end h-40">
+            ${months.map(m => {
+              const incH = Math.max(2, Math.round((m.income / maxTrend) * 100));
+              const spdH = Math.max(2, Math.round((m.spend / maxTrend) * 100));
+              return `
+                <div class="flex flex-col items-center justify-end h-full gap-1">
+                  <div class="w-full flex items-end justify-center gap-1 h-28">
+                    <div class="w-3 sm:w-4 rounded-t-md transition-all" style="height: ${m.income > 0 ? incH : 2}%; background-color: var(--good-color); opacity: ${m.income > 0 ? 0.9 : 0.2};" title="収入: ${formatYen(m.income)}"></div>
+                    <div class="w-3 sm:w-4 rounded-t-md transition-all" style="height: ${m.spend > 0 ? spdH : 2}%; background-color: var(--blue-color); opacity: ${m.spend > 0 ? 0.9 : 0.2};" title="支出: ${formatYen(m.spend)}"></div>
+                  </div>
+                  <span class="text-[11px] font-extrabold ${m.isCurrent ? 't-blue underline' : 't-subtxt'}">${m.label}</span>
+                </div>
+              `;
+            }).join('')}
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-1.5 pt-2 border-t t-border">
+            ${months.map(m => `
+              <div class="p-2 rounded-xl t-sub border text-center ${m.isCurrent ? 'ring-1 ring-teal-600/50' : ''}">
+                <div class="text-[10px] font-bold t-muted">${m.fullLabel}</div>
+                <div class="text-[11px] font-extrabold mt-0.5 ${m.surplus >= 0 ? 't-good' : 't-over'}">${formatYen(m.surplus, true)}</div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
     }
 
     // =========================================================================
@@ -2997,8 +3060,8 @@
         `;
       }).join('');
 
-      document.getElementById('split-kyosei-input').value = appState.settings?.allowanceSplit?.['共生'] ?? 30000;
-      document.getElementById('split-akie-input').value   = appState.settings?.allowanceSplit?.['明恵'] ?? 20000;
+      document.getElementById('split-kyosei-input').value = appState.settings?.allowanceSplit?.['共生'] ?? 25000;
+      document.getElementById('split-akie-input').value   = appState.settings?.allowanceSplit?.['明恵'] ?? 25000;
 
       renderSettingsBudgetCards();
       renderInstallGuide();
@@ -3988,17 +4051,18 @@ function archiveYearData() {
 
     function confirmResetToSeed() {
       openConfirmModal(
-        '「家計2026」初期データにリセット',
-        '全14項目予算（¥404,000）と2026年11月（支出¥377,582 / 収入¥433,859）・12月（支出¥148,115）の初期データへ戻しますか？',
-        '初期データに戻す',
+        '「家計2026」初期状態にリセット',
+        'すべての支出・収入明細をクリアし、全14項目予算（¥404,000）とお小遣い枠（各¥25,000）の初期状態へ戻しますか？',
+        '初期状態に戻す',
         true,
         () => {
           const curTheme = appState.settings?.themeBg || '#fdfbf7';
           appState = createSeedState();
           appState.settings.themeBg = curTheme;
-          setYearMonth(2026, 11);
+          const today = getTodayParts();
+          setYearMonth(today.year, today.month);
           saveStateAndTriggerSync(true);
-          showToast('初期データにリセットしました', 'success');
+          showToast('初期状態にリセットしました', 'success');
         }
       );
     }
@@ -4020,18 +4084,16 @@ function archiveYearData() {
       selectThemeColor(appState.settings?.themeBg || '#fdfbf7', false);
       attachDynamicManifest();
 
-      // 初期表示月の決定：現在月にデータがあれば現在月、なければ初期データのある2026年11月をスマート選択
-      const today = getTodayParts();
-      const hasCurrentMonthData = appState.transactions.some(t => (t.date || '').startsWith(today.ym));
-      if (hasCurrentMonthData) {
-        uiState.currentYear = today.year;
-        uiState.currentMonth = today.month;
-        uiState.selectedDate = today.ymd;
-      } else {
-        uiState.currentYear = 2026;
-        uiState.currentMonth = 11;
-        uiState.selectedDate = (today.ym === '2026-11') ? today.ymd : '2026-11-26';
+      // Service Worker 登録（HTTPS環境でのオフラインキャッシュ対応）
+      if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
       }
+
+      // 初期表示月の決定：常に現在月（今月）を表示
+      const today = getTodayParts();
+      uiState.currentYear = today.year;
+      uiState.currentMonth = today.month;
+      uiState.selectedDate = today.ymd;
 
       const invited = checkInviteParamsOnBoot();
       switchTab('calendar');
